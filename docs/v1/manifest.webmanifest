@@ -1,0 +1,14 @@
+{
+  "name": "age keys",
+  "short_name": "age keys",
+  "description": "Create an age post-quantum key from random words and print its recovery kit; encrypt and decrypt; recover from shares. Offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#2557d6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

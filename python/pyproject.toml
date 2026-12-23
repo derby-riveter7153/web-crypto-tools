@@ -1,0 +1,23 @@
+[project]
+name = "wct"
+version = "0.1.0"
+description = "Backup and recovery tools: age post-quantum keys from a passphrase or BIP-39 words"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pynacl>=1.5"]
+
+[project.scripts]
+wct = "wct.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+# backend/wct_backend.py: standard library only, so building wct downloads nothing.
+requires = []
+build-backend = "wct_backend"
+backend-path = ["backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: runs Argon2id with the full 256 MiB parameters"]

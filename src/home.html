@@ -1,0 +1,12 @@
+  <h1>Encrypted backups you can recover</h1>
+  <p class="note">Everything runs in this page: nothing you type or open is sent over the network (enforced by Content-Security-Policy). It works offline once opened.</p>
+
+  <ul class="tasks">
+    <li><a href="create.html"><strong>Create a key</strong> <span>Once, at the start. Make a key from random words, then print its recovery kit, with the words split into shares if you like.</span></a></li>
+    <li><a href="crypt.html"><strong>Encrypt or decrypt</strong> <span>Files or text, with your key or someone's public key.</span></a></li>
+    <li><a href="recover.html"><strong>Recover</strong> <span>You have share sheets or a recovery kit, and need the key back.</span></a></li>
+  </ul>
+
+  <h2>How it works</h2>
+  <p>Your key is made from two things: a <strong>secret</strong> (random words, or a passphrase) and an <strong>identifier</strong> (such as your email address). The same two always make the same key, so there is no key file to lose. Only the secret has to be kept private.</p>
+  <p>Files are encrypted in the standard <a href="https://age-encryption.org" rel="noreferrer">age</a> format, with its post-quantum keys. Shares are standard Shamir shares, compatible with <code>gfshare</code>. So neither depends on this page: other tools open them too.</p>

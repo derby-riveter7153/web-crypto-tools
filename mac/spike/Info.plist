@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>dev.wct.spikebar</string>
+  <key>CFBundleName</key><string>SpikeBar</string>
+  <key>CFBundleExecutable</key><string>SpikeBar</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.0.1</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSServices</key>
+  <array>
+    <dict>
+      <key>NSMenuItem</key><dict><key>default</key><string>Encrypt or decrypt with SpikeBar</string></dict>
+      <key>NSMessage</key><string>encryptFiles</string>
+      <key>NSPortName</key><string>SpikeBar</string>
+      <key>NSRequiredContext</key><dict/>
+      <key>NSSendFileTypes</key><array><string>public.item</string></array>
+    </dict>
+  </array>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>age encrypted file</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>CFBundleTypeExtensions</key><array><string>age</string></array>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>NSIsRelatedItemType</key><true/>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Any file</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSItemContentTypes</key><array><string>public.data</string><string>public.content</string></array>
+      <key>LSHandlerRank</key><string>None</string>
+      <key>NSIsRelatedItemType</key><true/>
+    </dict>
+  </array>
+</dict>
+</plist>

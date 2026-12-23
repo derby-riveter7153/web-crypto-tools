@@ -1,0 +1,7 @@
+node_modules/
+screenshot.png
+__pycache__/
+.venv/
+.pytest_cache/
+screenshot-shares.png
+.DS_Store

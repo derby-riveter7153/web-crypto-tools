@@ -1,0 +1,23 @@
+{
+  "comment": "Every external input to the Mac app, pinned by SHA-256. tools/fetch-pinned.sh downloads and checks age and age-plugin-se; Sources/CArgon2/SHA256SUMS covers the vendored Argon2 source. runner-check checks that this file and Sources/AgeRunner/Pins.swift agree.",
+  "age": {
+    "version": "v1.4.0",
+    "url": "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-darwin-arm64.tar.gz",
+    "archive_sha256": "4df1e454ac5385da12332df159e74c1c834cd59aac80dc084d0dcac3a9ce4876",
+    "age_sha256": "07af3c9eb6db71ff3a59ab89a08fa7af08bd80bbf4d8295b1c5fe0a61de2dc81",
+    "age_keygen_sha256": "950cb06b5860ead929d6723d71e9aa126ff6a70f49ed3c7084a1e416dd78f152"
+  },
+  "age_plugin_se": {
+    "version": "v0.3.0",
+    "url": "https://github.com/remko/age-plugin-se/releases/download/v0.3.0/age-plugin-se-v0.3.0-macos.zip",
+    "archive_sha256": "c1950c6804d76ba8d7ea28bc935f56dedb6d38c4f99dd57998d3d07027e52df9",
+    "binary_sha256": "7452c47df62ad4c86b25a45a9d68e0aa2fbaa051e839b03eb269a3335486637f",
+    "license_url": "https://raw.githubusercontent.com/remko/age-plugin-se/v0.3.0/LICENSE.txt",
+    "license_sha256": "07cedc73131a60e156927305000c0a4f46d758272b48f3bae90b0656b6a6ae31"
+  },
+  "argon2": {
+    "version": "20190702",
+    "url": "https://github.com/P-H-C/phc-winner-argon2/archive/refs/tags/20190702.tar.gz",
+    "archive_sha256": "daf972a89577f8772602bf2eb38b6a3dd3d922bf5724d45e7f9589b5e830442c"
+  }
+}

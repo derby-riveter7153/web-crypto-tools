@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>dev.wct.agemanager</string>
+  <key>CFBundleName</key><string>Age Manager</string>
+  <key>CFBundleDisplayName</key><string>Age Manager</string>
+  <key>CFBundleExecutable</key><string>AgeManager</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.1.0</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>14.0</string>
+  <key>LSUIElement</key><true/>
+  <!-- Saved keys' access control (age-plugin-se): set by tools/make-app.sh at build time. -->
+  <key>AgeManagerSealAccess</key><string>any-biometry</string>
+  <key>NSHumanReadableCopyright</key><string>Bundles age (BSD-3-Clause), age-plugin-se (MIT) and Argon2 (CC0/Apache-2.0); see Resources.</string>
+  <key>UTImportedTypeDeclarations</key>
+  <array>
+    <dict>
+      <key>UTTypeIdentifier</key><string>dev.wct.age-encrypted</string>
+      <key>UTTypeDescription</key><string>age encrypted file</string>
+      <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict><key>public.filename-extension</key><array><string>age</string></array></dict>
+    </dict>
+  </array>
+  <key>NSServices</key>
+  <array>
+    <dict>
+      <key>NSMenuItem</key><dict><key>default</key><string>🔒 Encrypt with Age Manager</string></dict>
+      <key>NSMessage</key><string>encryptFiles</string>
+      <key>NSPortName</key><string>AgeManager</string>
+      <key>NSRequiredContext</key><dict/>
+      <key>NSSendFileTypes</key><array><string>public.item</string></array>
+    </dict>
+    <dict>
+      <key>NSMenuItem</key><dict><key>default</key><string>🔓 Decrypt with Age Manager</string></dict>
+      <key>NSMessage</key><string>decryptFiles</string>
+      <key>NSPortName</key><string>AgeManager</string>
+      <key>NSRequiredContext</key><dict/>
+      <key>NSSendFileTypes</key><array><string>dev.wct.age-encrypted</string></array>
+    </dict>
+    <dict>
+      <key>NSMenuItem</key><dict><key>default</key><string>🔐 Verify with Age Manager</string></dict>
+      <key>NSMessage</key><string>verifyFiles</string>
+      <key>NSPortName</key><string>AgeManager</string>
+      <key>NSRequiredContext</key><dict/>
+      <key>NSSendFileTypes</key><array><string>dev.wct.age-encrypted</string></array>
+    </dict>
+  </array>
+</dict>
+</plist>

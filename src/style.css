@@ -1,0 +1,96 @@
+:root { color-scheme: light dark; --fg: #1b1b1b; --bg: #fafafa; --muted: #666; --line: #ccc; --accent: #2557d6; --ok: #1d7a3a; --bad: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --fg: #e8e8e8; --bg: #161616; --muted: #9a9a9a; --line: #3a3a3a; --accent: #7aa2ff; --ok: #6fd08c; --bad: #ff8a80; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
+main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+label { display: block; font-weight: 600; margin: 1rem 0 .3rem; }
+textarea, input { width: 100%; font: 16px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; padding: .5rem; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 6px; }
+.keytext { word-break: break-all; }
+.row { display: flex; align-items: center; gap: .6rem; margin-top: .6rem; flex-wrap: wrap; }
+button { font: inherit; padding: .45rem 1.1rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+button.secondary, a.button.secondary { background: transparent; color: var(--accent); }
+a.button { display: inline-block; text-decoration: none; padding: .45rem 1.1rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+body.busy { cursor: progress; }
+.note { color: var(--muted); font-size: .85rem; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+select { font: inherit; padding: .4rem .5rem; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+.check { font-size: .9rem; }
+.check.ok { color: var(--ok); }
+.check.bad { color: var(--bad); }
+h2 { font-size: 1.1rem; margin: 0 0 .5rem; }
+section { border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 1rem; }
+.hint { font-weight: 400; color: var(--muted); font-size: .85rem; }
+label.inline { display: flex; align-items: center; gap: .4rem; font-weight: 600; }
+label.inline input { width: auto; }
+input[type=file] { border: 0; padding: .3rem 0; font: inherit; }
+.msg { color: var(--muted); font-size: .9rem; }
+.msg.bad { color: var(--bad); }
+.result { margin-top: .6rem; padding: .7rem; border: 1px solid var(--line); border-radius: 6px; }
+fieldset.modes { border: 0; padding: 0; margin: 1rem 0 0; display: flex; gap: 1.2rem; flex-wrap: wrap; }
+fieldset.modes legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
+fieldset.modes label.inline { margin: 0; font-weight: 400; }
+.note.warn { color: var(--fg); border-left: 3px solid var(--bad); padding-left: .6rem; }
+.fingerprint { display: block; min-height: 1.6em; font: 600 1.4rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
+nav { margin-bottom: .5rem; }
+a { color: var(--accent); }
+.kn label.inline { margin: 0; font-weight: 400; }
+.kn input[type=number] { width: 4.5rem; }
+ul.notes { margin: 0; padding-left: 1.2rem; font-size: .9rem; }
+output.mono { display: block; }
+main > section > pre { font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+nav a, nav strong { white-space: nowrap; }
+summary { cursor: pointer; }
+ul.tasks { list-style: none; padding: 0; margin: 1.5rem 0 2rem; display: grid; gap: .8rem; }
+ul.tasks a { display: block; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
+ul.tasks a:hover, ul.tasks a:focus-visible { border-color: var(--accent); }
+ul.tasks strong { display: block; font-size: 1.15rem; }
+ul.tasks span { color: var(--fg); }
+.filelist { list-style: none; margin: 0; padding: 0; overflow-wrap: anywhere; }
+.filelist li { padding: .25rem 0; }
+.filelist .bad { color: var(--bad); }
+/* While the secret is retyped from paper, the one above is hidden. */
+textarea.veiled { color: transparent; }
+
+/* The recovery kit (create.html): packets, as printed. */
+#kit { margin-top: 1.5rem; }
+.packet { margin: 1.5rem 0; }
+.packet > h3 { margin: 0 0 .3rem; }
+.kitdoc { background: #fff; color: #000; padding: 1.2rem 1.4rem; border: 1px solid var(--line); border-radius: 6px; font-size: 10.5pt; line-height: 1.4; margin-top: .6rem; }
+.kitdoc h2 { font-size: 15pt; margin: 0 0 .2rem; border: 0; }
+.kitdoc h3 { font-size: 11.5pt; margin: 1rem 0 .3rem; }
+.kitdoc p { margin: .3rem 0; }
+.kitdoc .meta { color: #444; font-size: 9pt; }
+.kitdoc .kfp { font: 700 20pt ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .05em; }
+.kitdoc svg.qr { display: block; width: 28mm; height: 28mm; }
+.kitdoc figure { margin: 0; text-align: center; }
+.kitdoc figcaption { font-size: 7.5pt; color: #444; }
+.kitdoc table { border-collapse: collapse; width: 100%; margin: .3rem 0; }
+.kitdoc td, .kitdoc th { border: 1px solid #888; padding: .35rem .5rem; text-align: left; font-size: 9.5pt; height: 1.4rem; }
+.kitdoc th:first-child { width: 7rem; }
+.kitdoc pre { font: 8.5pt/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; background: #f3f3f3; padding: .4rem .6rem; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; margin: .3rem 0; }
+.kitdoc pre.sheet, .kitdoc pre.report { font-size: 10pt; line-height: 1.3; background: none; padding: 0; margin: .8rem 0 0; }
+.kitdoc .khead { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: start; }
+.kitdoc .lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print {
+  body { background: #fff; }
+  body.create main > *:not(#kit), .packet > *:not(.kitdoc), body.one .packet:not(.this) { display: none !important; }
+  body.create main { max-width: none; padding: 0; margin: 0; }
+  #kit, .packet { margin: 0; border: 0; padding: 0; }
+  .packet { break-before: recto; } /* a new sheet of paper, printed on both sides or not */
+  .kitdoc { border: 0; padding: 0; margin: 0; font-size: 10pt; break-after: page; }
+  body:not(.one) .packet:last-child .kitdoc:last-child, body.one .packet.this .kitdoc:last-child { break-after: auto; }
+  .kitdoc h3 { margin: .6rem 0 .2rem; break-after: avoid; }
+  /* "How to recover" must fit one page, so that a holder's packet is one sheet of paper. */
+  .kitdoc.how { font-size: 8.5pt; line-height: 1.25; }
+  .kitdoc.how h3 { font-size: 10pt; margin: .4rem 0 .1rem; }
+  .kitdoc.how p { margin: .15rem 0; }
+  .kitdoc.how pre { font-size: 7.5pt; line-height: 1.25; padding: .2rem .5rem; margin: .15rem 0; }
+  .kitdoc.how svg.qr { width: 24mm; height: 24mm; }
+  .kitdoc td, .kitdoc th { height: 1.2rem; padding: .25rem .5rem; }
+  .kitdoc tr, .kitdoc pre:not(.sheet, .report), .kitdoc figure { break-inside: avoid; }
+  @page { margin: 14mm; }
+}

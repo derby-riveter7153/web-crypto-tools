@@ -1,0 +1,66 @@
+  <h1>Recover a key</h1>
+  <p class="note">Get the key back from share sheets, or from the secret itself. The key then opens the encrypted files.</p>
+
+  <section aria-labelledby="h-have">
+  <h2 id="h-have">1. What do you have?</h2>
+  <fieldset class="modes">
+    <legend>I have</legend>
+    <label class="inline"><input type="radio" name="mode" value="shares" checked> Share sheets</label>
+    <label class="inline"><input type="radio" name="mode" value="words"> The words</label>
+    <label class="inline"><input type="radio" name="mode" value="passphrase"> The passphrase</label>
+  </fieldset>
+
+  <div id="sharesbox">
+    <label for="paste">Share sheets <span class="hint">(type or paste them one after another)</span></label>
+    <textarea id="paste" rows="8" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Share 042 · any 3 of 5&#10;Set:              7c1e-a90b&#10;Secret:           BIP-39 words&#10;Data:&#10;  …&#10;Check:            …" aria-describedby="sharecheck"></textarea>
+    <p class="note">Type from the line “Share …” down to the line “Check: …”. Spaces and capitals don't matter.</p>
+    <label for="files">Or files <span class="hint">(saved sheets, or gfshare files such as words.txt.042)</span></label>
+    <input id="files" type="file" multiple>
+    <div class="row"><span id="sharecheck" class="check" role="status" aria-live="polite"></span></div>
+  </div>
+
+  <div id="secretbox" hidden>
+    <label for="secret" id="secretlabel">Words (BIP-39)</label>
+    <textarea id="secret" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="secretcheck"></textarea>
+    <div class="row"><span id="secretcheck" class="check" aria-live="polite"></span></div>
+  </div>
+
+  <label for="ident">Identifier <span class="hint" id="identhint">(leave empty: it's on the sheets)</span></label>
+  <input id="ident" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+
+  <div class="row">
+    <button id="recover" type="button">Recover</button>
+    <button id="clear" type="button" class="secondary">Clear all</button>
+    <span id="status" class="msg" role="status" aria-live="polite"></span>
+  </div>
+  </section>
+
+  <section id="result" aria-labelledby="h-got" hidden>
+  <h2 id="h-got">2. The key</h2>
+  <ul id="notes" class="notes"></ul>
+  <div id="keyresult">
+    <p>Identifier: <output id="rid" class="mono"></output></p>
+    <span id="fplabel"><strong>Key fingerprint</strong></span>
+    <output id="fp" class="fingerprint" aria-labelledby="fplabel"></output>
+    <p class="note" id="fpnote"></p>
+    <label for="key">Private key</label>
+    <textarea id="key" class="keytext" rows="3" readonly spellcheck="false"></textarea>
+    <div class="row">
+      <button id="copykey" type="button">Copy</button>
+      <a id="savekey" class="button secondary" download="identity.txt" href="#">Save identity.txt</a>
+    </div>
+    <p class="note warn">Anyone with this key can open the files. Delete identity.txt when you're done.</p>
+  </div>
+  <div class="row"><button id="showsecret" type="button" class="secondary">Show the recovered secret</button></div>
+  <textarea id="rsecret" rows="3" readonly spellcheck="false" hidden aria-label="Recovered secret"></textarea>
+  </section>
+
+  <section id="next" aria-labelledby="h-next" hidden>
+  <h2 id="h-next">3. Open the files</h2>
+  <p><strong>Files ending .age:</strong> copy the private key, then <a href="crypt.html#decrypt">decrypt them here</a> (choose “Private key”). Or save identity.txt and use the age tool:</p>
+  <pre>age -d -i identity.txt -o FILE FILE.age</pre>
+  <p><strong>Backup archives ending .backup.tar</strong> hold an encrypted tar file. In an empty folder, with the newest <code>-base</code> archive:</p>
+  <pre>tar -xOf BASE.backup.tar payload.tar.age | age -d -i identity.txt | tar -x
+shasum -a 256 -c SHA256SUMS</pre>
+  <p>Then the same for its newest <code>-delta-</code> archive, if there is one, in the same folder. The files are under <code>data/</code>.</p>
+  </section>

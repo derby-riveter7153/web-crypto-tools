@@ -1,0 +1,419 @@
+{
+ "spec": "spec/shares.md v1",
+ "field": "GF(2^8), reduction polynomial 0x11d; share x holds f(x), f(0) = secret byte",
+ "coefficients": "coefficients_hex[j-1] holds, per byte, the coefficient of x^j",
+ "secret_files": [
+  {
+   "password": "padding test padding test padding test padding test padding te",
+   "file_hex": "70616464696e6720746573742070616464696e6720746573742070616464696e6720746573742070616464696e6720746573742070616464696e67207465200a",
+   "length": 64
+  },
+  {
+   "password": "padding test padding test padding test padding test padding tes",
+   "file_hex": "70616464696e6720746573742070616464696e6720746573742070616464696e6720746573742070616464696e6720746573742070616464696e67207465730a",
+   "length": 64
+  },
+  {
+   "password": "padding test padding test padding test padding test padding test",
+   "file_hex": "70616464696e6720746573742070616464696e6720746573742070616464696e6720746573742070616464696e6720746573742070616464696e6720746573742020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020200a",
+   "length": 128
+  }
+ ],
+ "splits": [
+  {
+   "name": "alice-words-3of5",
+   "mode": "words",
+   "secret": "abandon ability able about above absent absorb abstract",
+   "password": "abandon ability able about above absent absorb abstract",
+   "k": 3,
+   "n": 5,
+   "set": "909c-d4dc",
+   "label": "family backup 2026",
+   "identifiers": [
+    "alice@example.com",
+    "alice backup"
+   ],
+   "fingerprint": "wcnt-6rra",
+   "file_hex": "6162616e646f6e206162696c6974792061626c652061626f75742061626f766520616273656e74206162736f726220616273747261637420202020202020200a",
+   "coefficients_hex": [
+    "4d8c13bede489ba58a995827206382e89f739ebbe1d6ac0f6c72488f404cfafe0277910862d03dfb0415e88ee05653888fde8812112e70c946287874b889b573",
+    "76042bc4bf2d25ef4b85896ee7edd09c1c26270a03c85879a203fd64582260e8ed9624e4ce17fbe2f7ddc6cfc6baa94a383796edb176e9dafbd2e4df1dcb07ed"
+   ],
+   "shares": [
+    {
+     "x": 17,
+     "hex": "e9b63c7ab3f87be13454825d75b71b05b69d14795343b245ae519f7238086372dc06c1d934b6f5bafe9e00a88939d70a6fe2a783bdf6f91539a2a9db86e05ec4",
+     "check": "5f8f-1e32",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.017.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.017\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 5f8f1e32 (the Check line,\n   without the dash):\n     (printf '\\021'; cat words.txt.017) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 2 more sheets, any 3 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. Make the key from the secret and an identifier above, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n   Its fingerprint must be wcnt-6rra.\n\ngfcombine checks nothing itself: step 2 and the fingerprint are the\nchecks.\n"
+    },
+    {
+     "x": 42,
+     "hex": "a9e306b1f853ddd58dee647c27eb17edbe133dbc85d52cace091824c16f6f8fbeef4f809ceb515c18989f8ceb4e750e9a9573f26adaecfd293babbfa3097250f",
+     "check": "77b1-8468",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.042 ---\nShare 042 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  a9e3 06b1 f853 ddd5 8dee 647c 27eb 17ed\n  be13 3dbc 85d5 2cac e091 824c 16f6 f8fb\n  eef4 f809 ceb5 15c1 8989 f8ce b4e7 50e9\n  a957 3f26 adae cfd2 93ba bbfa 3097 250f\nCheck:            77b1-8468\n--- END GFSHARE SHARE words.txt.042 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.042.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.042\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 77b18468 (the Check line,\n   without the dash):\n     (printf '\\052'; cat words.txt.042) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 2 more sheets, any 3 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. Make the key from the secret and an identifier above, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n   Its fingerprint must be wcnt-6rra.\n\ngfcombine checks nothing itself: step 2 and the fingerprint are the\nchecks.\n"
+    },
+    {
+     "x": 99,
+     "hex": "cbd1f4ddb3543539239980a0dc6d23e58f11a04654b75d7cc10c50553d5f1d6e43ea7cdcd83e3e35b65a690e572b4d592655446fa9757ce997cde807babf946d",
+     "check": "ee2e-744c",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.099 ---\nShare 099 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  cbd1 f4dd b354 3539 2399 80a0 dc6d 23e5\n  8f11 a046 54b7 5d7c c10c 5055 3d5f 1d6e\n  43ea 7cdc d83e 3e35 b65a 690e 572b 4d59\n  2655 446f a975 7ce9 97cd e807 babf 946d\nCheck:            ee2e-744c\n--- END GFSHARE SHARE words.txt.099 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.099.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.099\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print ee2e744c (the Check line,\n   without the dash):\n     (printf '\\143'; cat words.txt.099) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 2 more sheets, any 3 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. Make the key from the secret and an identifier above, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n   Its fingerprint must be wcnt-6rra.\n\ngfcombine checks nothing itself: step 2 and the fingerprint are the\nchecks.\n"
+    },
+    {
+     "x": 180,
+     "hex": "21f827b1c7c9fb708760170c1c6552ef2c89734e23b048206535d464625f12bf806c2172bf0e350713496ef5a6db9798d4841d5d3ce79ea6e36cab6e2f24f594",
+     "check": "c8f1-1393",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.180 ---\nShare 180 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  21f8 27b1 c7c9 fb70 8760 170c 1c65 52ef\n  2c89 734e 23b0 4820 6535 d464 625f 12bf\n  806c 2172 bf0e 3507 1349 6ef5 a6db 9798\n  d484 1d5d 3ce7 9ea6 e36c ab6e 2f24 f594\nCheck:            c8f1-1393\n--- END GFSHARE SHARE words.txt.180 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.180.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.180\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print c8f11393 (the Check line,\n   without the dash):\n     (printf '\\264'; cat words.txt.180) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 2 more sheets, any 3 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. Make the key from the secret and an identifier above, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n   Its fingerprint must be wcnt-6rra.\n\ngfcombine checks nothing itself: step 2 and the fingerprint are the\nchecks.\n"
+    },
+    {
+     "x": 233,
+     "hex": "eadc76ad5aeb84ef6bdbcc9a6a49e504d2aa276ff08d7e530e195a8dffc8f9d240a0b727bd90a63d9babd9ddc38a944f40f62424df7ad2994d62f67fb1bc1601",
+     "check": "4bd9-1730",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.233 ---\nShare 233 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  eadc 76ad 5aeb 84ef 6bdb cc9a 6a49 e504\n  d2aa 276f f08d 7e53 0e19 5a8d ffc8 f9d2\n  40a0 b727 bd90 a63d 9bab d9dd c38a 944f\n  40f6 2424 df7a d299 4d62 f67f b1bc 1601\nCheck:            4bd9-1730\n--- END GFSHARE SHARE words.txt.233 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.233.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.233\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 4bd91730 (the Check line,\n   without the dash):\n     (printf '\\351'; cat words.txt.233) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 2 more sheets, any 3 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. Make the key from the secret and an identifier above, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n   Its fingerprint must be wcnt-6rra.\n\ngfcombine checks nothing itself: step 2 and the fingerprint are the\nchecks.\n"
+    }
+   ],
+   "check_report": "Recovery check: set 909c-d4dc, any 3 of 5\nLabel: family backup 2026\nKey fingerprint: wcnt-6rra\n\nShares combined from the finished sheets and compared with the secret:\n\n017,042,099: Recovered OK\n017,042,180: Recovered OK\n017,042,233: Recovered OK\n017,099,180: Recovered OK\n017,099,233: Recovered OK\n017,180,233: Recovered OK\n042,099,180: Recovered OK\n042,099,233: Recovered OK\n042,180,233: Recovered OK\n099,180,233: Recovered OK\n\nAll 10 combinations recover the secret.\nThere is no secret and no share data on this page.\n"
+  },
+  {
+   "name": "passphrase-5of5",
+   "mode": "passphrase",
+   "secret": "Correct Horse Battery Staple, 2026!",
+   "password": "Correct Horse Battery Staple, 2026!",
+   "k": 5,
+   "n": 5,
+   "set": "af01-252d",
+   "label": "",
+   "identifiers": [
+    "alice@example.com"
+   ],
+   "fingerprint": "yslp-y8tc",
+   "file_hex": "436f727265637420486f727365204261747465727920537461706c652c203230323621202020202020202020202020202020202020202020202020202020200a",
+   "coefficients_hex": [
+    "ca87f345f2396a2a03d3ce56a3a42c1df9b16d9f39f83fadd1a46916e865eba650312eb1b0740302ede4db49aea232fbca1aab42376590425d6b2e1dd715f6c0",
+    "260d7b5b33117c49b315e1e082d04ab76cc5e0fd90c1d4716af10cb17bb30f2bcb898437c6bbbdcde5071996006625798cd4a2a09ce51774d6c1485b543460f9",
+    "8046c3b2de760f3af1e1bdbc5de5177c2c48400ce4bf46b00fad46bf4f003205157b094e4c739f1dc5dcbe3320f4f1eb57cd440e4e89dc96f4576700c3fcb8c1",
+    "755eda5480ba6b1cf6ea56cd30afe807629d77eeb6ccbc49f297b8b86a3a4f615a801dde4bd475551cc13913bc9994457e297ce7eed34d1a875866f995c95a22"
+   ],
+   "shares": [
+    {
+     "x": 1,
+     "hex": "5afde38afa870665ffa2b6b4291edbb0afd5dff2826a4251271ff7c59accabd9e6759f36514874a7f1de65df1289520c4f0a112b2bfa369ad885479ff53454d0",
+     "check": "b747-a8a7",
+     "sheet": "--- BEGIN GFSHARE SHARE passphrase.txt.001 ---\nShare 001 · any 5 of 5\nSet:              af01-252d\nSecret:           passphrase\nIdentifier:       alice@example.com\nKey fingerprint:  yslp-y8tc\nData:\n  5afd e38a fa87 0665 ffa2 b6b4 291e dbb0\n  afd5 dff2 826a 4251 271f f7c5 9acc abd9\n  e675 9f36 5148 74a7 f1de 65df 1289 520c\n  4f0a 112b 2bfa 369a d885 479f f534 54d0\nCheck:            b747-a8a7\n--- END GFSHARE SHARE passphrase.txt.001 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, passphrase.txt.001.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > passphrase.txt.001\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print b747a8a7 (the Check line,\n   without the dash):\n     (printf '\\001'; cat passphrase.txt.001) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 4 more sheets, any 5 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o passphrase.txt passphrase.txt.*\n4. The first line of passphrase.txt is the secret (the passphrase); the\n   spaces after it are padding.\n5. Make the key from the secret and an identifier above, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n   Its fingerprint must be yslp-y8tc.\n\ngfcombine checks nothing itself: step 2 and the fingerprint are the\nchecks.\n"
+    },
+    {
+     "x": 2,
+     "hex": "25cb0f5906adcb5db8ddd8bdf94bb10a256701a4ad235fe78842cb69bc9bccbbf85dd2a8fc6067e6efcbc178736abe1d92ef50b808d44b108ebe70402d652c08",
+     "check": "7c38-acfc",
+     "sheet": "--- BEGIN GFSHARE SHARE passphrase.txt.002 ---\nShare 002 · any 5 of 5\nSet:              af01-252d\nSecret:           passphrase\nIdentifier:       alice@example.com\nKey fingerprint:  yslp-y8tc\nData:\n  25cb 0f59 06ad cb5d b8dd d8bd f94b b10a\n  2567 01a4 ad23 5fe7 8842 cb69 bc9b ccbb\n  f85d d2a8 fc60 67e6 efcb c178 736a be1d\n  92ef 50b8 08d4 4b10 8ebe 7040 2d65 2c08\nCheck:            7c38-acfc\n--- END GFSHARE SHARE passphrase.txt.002 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, passphrase.txt.002.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > passphrase.txt.002\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 7c38acfc (the Check line,\n   without the dash):\n     (printf '\\002'; cat passphrase.txt.002) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 4 more sheets, any 5 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o passphrase.txt passphrase.txt.*\n4. The first line of passphrase.txt is the secret (the passphrase); the\n   spaces after it are padding.\n5. Make the key from the secret and an identifier above, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n   Its fingerprint must be yslp-y8tc.\n\ngfcombine checks nothing itself: step 2 and the fingerprint are the\nchecks.\n"
+    },
+    {
+     "x": 3,
+     "hex": "1bd02e2a67609b84136cb5d566115ace166b260c34ccc745ece4d96cb577f94c52195a07383f562f9ac7272d81c1d0711251e497ba1faff974f458ff4843ef6e",
+     "check": "a2a8-092b",
+     "sheet": "--- BEGIN GFSHARE SHARE passphrase.txt.003 ---\nShare 003 · any 5 of 5\nSet:              af01-252d\nSecret:           passphrase\nIdentifier:       alice@example.com\nKey fingerprint:  yslp-y8tc\nData:\n  1bd0 2e2a 6760 9b84 136c b5d5 6611 5ace\n  166b 260c 34cc c745 ece4 d96c b577 f94c\n  5219 5a07 383f 562f 9ac7 272d 81c1 d071\n  1251 e497 ba1f aff9 74f4 58ff 4843 ef6e\nCheck:            a2a8-092b\n--- END GFSHARE SHARE passphrase.txt.003 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, passphrase.txt.003.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > passphrase.txt.003\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print a2a8092b (the Check line,\n   without the dash):\n     (printf '\\003'; cat passphrase.txt.003) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 4 more sheets, any 5 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o passphrase.txt passphrase.txt.*\n4. The first line of passphrase.txt is the secret (the passphrase); the\n   spaces after it are padding.\n5. Make the key from the secret and an identifier above, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n   Its fingerprint must be yslp-y8tc.\n\ngfcombine checks nothing itself: step 2 and the fingerprint are the\nchecks.\n"
+    },
+    {
+     "x": 4,
+     "hex": "a1b1da9322f8ee1b1ccb37188feed58f58dbad6cf53ece444ec1c19a24cefdcc660707bd108f17c003d6e53aba698b0a9cd651a1b77dbc57164f4e077a22bcb1",
+     "check": "2306-ad82",
+     "sheet": "--- BEGIN GFSHARE SHARE passphrase.txt.004 ---\nShare 004 · any 5 of 5\nSet:              af01-252d\nSecret:           passphrase\nIdentifier:       alice@example.com\nKey fingerprint:  yslp-y8tc\nData:\n  a1b1 da93 22f8 ee1b 1ccb 3718 8fee d58f\n  58db ad6c f53e ce44 4ec1 c19a 24ce fdcc\n  6607 07bd 108f 17c0 03d6 e53a ba69 8b0a\n  9cd6 51a1 b77d bc57 164f 4e07 7a22 bcb1\nCheck:            2306-ad82\n--- END GFSHARE SHARE passphrase.txt.004 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, passphrase.txt.004.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > passphrase.txt.004\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 2306ad82 (the Check line,\n   without the dash):\n     (printf '\\004'; cat passphrase.txt.004) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 4 more sheets, any 5 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o passphrase.txt passphrase.txt.*\n4. The first line of passphrase.txt is the secret (the passphrase); the\n   spaces after it are padding.\n5. Make the key from the secret and an identifier above, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n   Its fingerprint must be yslp-y8tc.\n\ngfcombine checks nothing itself: step 2 and the fingerprint are the\nchecks.\n"
+    },
+    {
+     "x": 5,
+     "hex": "6a32cc7683ea5031e313221a13957d20c9b37e1c5f8dce54c4224bc33722ab61ab560d1af85500fe2d3e4d1e32ccb1bbaba359720dc1bc1ae2b296b8289a5dc4",
+     "check": "d8c2-4dca",
+     "sheet": "--- BEGIN GFSHARE SHARE passphrase.txt.005 ---\nShare 005 · any 5 of 5\nSet:              af01-252d\nSecret:           passphrase\nIdentifier:       alice@example.com\nKey fingerprint:  yslp-y8tc\nData:\n  6a32 cc76 83ea 5031 e313 221a 1395 7d20\n  c9b3 7e1c 5f8d ce54 c422 4bc3 3722 ab61\n  ab56 0d1a f855 00fe 2d3e 4d1e 32cc b1bb\n  aba3 5972 0dc1 bc1a e2b2 96b8 289a 5dc4\nCheck:            d8c2-4dca\n--- END GFSHARE SHARE passphrase.txt.005 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, passphrase.txt.005.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > passphrase.txt.005\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print d8c24dca (the Check line,\n   without the dash):\n     (printf '\\005'; cat passphrase.txt.005) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 4 more sheets, any 5 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o passphrase.txt passphrase.txt.*\n4. The first line of passphrase.txt is the secret (the passphrase); the\n   spaces after it are padding.\n5. Make the key from the secret and an identifier above, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n   Its fingerprint must be yslp-y8tc.\n\ngfcombine checks nothing itself: step 2 and the fingerprint are the\nchecks.\n"
+    }
+   ],
+   "check_report": "Recovery check: set af01-252d, any 5 of 5\nKey fingerprint: yslp-y8tc\n\nShares combined from the finished sheets and compared with the secret:\n\n001,002,003,004,005: Recovered OK\n\nThe only combination recovers the secret.\nThere is no secret and no share data on this page.\n"
+  },
+  {
+   "name": "words-2of2-ends",
+   "mode": "words",
+   "secret": "abandon ability able about above absent absorb abstract",
+   "password": "abandon ability able about above absent absorb abstract",
+   "k": 2,
+   "n": 2,
+   "set": "b493-3cc0",
+   "label": "",
+   "identifiers": [],
+   "fingerprint": null,
+   "file_hex": "6162616e646f6e206162696c6974792061626c652061626f75742061626f766520616273656e74206162736f726220616273747261637420202020202020200a",
+   "coefficients_hex": [
+    "c323cb73ea4407fb446f22b04691003959c99defed21fc7a8b3d675f63348368908a0893cc811dba6081d72a7191b9485090eeda014e52ab7bdead69c1281d51"
+   ],
+   "shares": [
+    {
+     "x": 1,
+     "hex": "a241aa1d8e2b69db250d4bdc2fe5791938abf18acd409e15fe49473e015bf50db0eb6ae0a9ef699a01e3a44503f3992932e39aa8602d268b5bfe8d49e1083d5b",
+     "check": "83ed-1b14",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.001 ---\nShare 001 · any 2 of 2\nSet:              b493-3cc0\nSecret:           BIP-39 words\nData:\n  a241 aa1d 8e2b 69db 250d 4bdc 2fe5 7919\n  38ab f18a cd40 9e15 fe49 473e 015b f50d\n  b0eb 6ae0 a9ef 699a 01e3 a445 03f3 9929\n  32e3 9aa8 602d 268b 5bfe 8d49 e108 3d5b\nCheck:            83ed-1b14\n--- END GFSHARE SHARE words.txt.001 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.001.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.001\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 83ed1b14 (the Check line,\n   without the dash):\n     (printf '\\001'; cat words.txt.001) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 1 more sheet, any 2 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. Make the key from the secret and its identifier, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n\ngfcombine checks nothing itself: step 2 is the check.\n"
+    },
+    {
+     "x": 255,
+     "hex": "2ee8859ee985a9198ba91cd360a279a94f65cacc6a089ccba0264077d9690869094bc94646f3b0d7c6ffacb161b4cbfb185a22229ec1ed637bab5bd38c1de48f",
+     "check": "59d5-0a10",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.255 ---\nShare 255 · any 2 of 2\nSet:              b493-3cc0\nSecret:           BIP-39 words\nData:\n  2ee8 859e e985 a919 8ba9 1cd3 60a2 79a9\n  4f65 cacc 6a08 9ccb a026 4077 d969 0869\n  094b c946 46f3 b0d7 c6ff acb1 61b4 cbfb\n  185a 2222 9ec1 ed63 7bab 5bd3 8c1d e48f\nCheck:            59d5-0a10\n--- END GFSHARE SHARE words.txt.255 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.255.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.255\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 59d50a10 (the Check line,\n   without the dash):\n     (printf '\\377'; cat words.txt.255) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 1 more sheet, any 2 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. Make the key from the secret and its identifier, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n\ngfcombine checks nothing itself: step 2 is the check.\n"
+    }
+   ],
+   "check_report": "Recovery check: set b493-3cc0, any 2 of 2\n\nShares combined from the finished sheets and compared with the secret:\n\n001,255: Recovered OK\n\nThe only combination recovers the secret.\nThere is no secret and no share data on this page.\n"
+  },
+  {
+   "name": "words24-2of3",
+   "mode": "words",
+   "secret": "zoo legal winner thank year wave sausage worth zoo legal winner thank year wave sausage worth zoo legal winner thank year wave sausage worth",
+   "password": "zoo legal winner thank year wave sausage worth zoo legal winner thank year wave sausage worth zoo legal winner thank year wave sausage worth",
+   "k": 2,
+   "n": 3,
+   "set": "3a9f-ec28",
+   "label": "",
+   "identifiers": [],
+   "fingerprint": null,
+   "file_hex": "7a6f6f206c6567616c2077696e6e6572207468616e6b20796561722077617665207361757361676520776f727468207a6f6f206c6567616c2077696e6e6572207468616e6b20796561722077617665207361757361676520776f727468207a6f6f206c6567616c2077696e6e6572207468616e6b20796561722077617665207361757361676520776f7274682020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020200a",
+   "coefficients_hex": [
+    "7d56e25436b0dcd7a8da89425e0e20ef9add361d72345e7668a4d0a6826a1ce359665e5172a8292ae8a533db812c296354e8eac0530e27e81ab232bcb80437acde041336fbe05d6a84685af4a9e9069b31a247fa983db233a985f1d2d646a97b37dd99c4b2826498685fe3bf30f3a0525706b74c455534e595f72032b0d88eae17ebb518e569df79763dcbd9c7636ad442558a9f144c2997e1f1b0cff1b6485d8c649786e8410a3732cebd772852fbd4828b9afb1ac7c5db6406d8860677a7e7"
+   ],
+   "shares": [
+    {
+     "x": 7,
+     "hex": "14d0fb91ee52497e131cefbae94485c5c15dea322de7a726603a7875de6a22f6b25ce6df301eb8b3822bf649d4acff4edecd8c16c14d94ce664ef77d6179f743547418ecb0baf76eda77bb8119d377c6e428bdaf8ed45cb90fd39f7070ef0213ea0984035ec84dcf72e9fd74f59167d7d0734c92e6cfe9e0bedf97ff4157ad1e04de5f29e667070530c13f5d4f142b36f396b1da4cd9ffe2bdcd1777cd05c5aea301e29582fa16a5be703478f883fb3689b6c1fb664f411b0132129532787285",
+     "check": "5d98-b6db",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.007 ---\nShare 007 · any 2 of 3\nSet:              3a9f-ec28\nSecret:           BIP-39 words\nData:\n  14d0 fb91 ee52 497e 131c efba e944 85c5\n  c15d ea32 2de7 a726 603a 7875 de6a 22f6\n  b25c e6df 301e b8b3 822b f649 d4ac ff4e\n  decd 8c16 c14d 94ce 664e f77d 6179 f743\n  5474 18ec b0ba f76e da77 bb81 19d3 77c6\n  e428 bdaf 8ed4 5cb9 0fd3 9f70 70ef 0213\n  ea09 8403 5ec8 4dcf 72e9 fd74 f591 67d7\n  d073 4c92 e6cf e9e0 bedf 97ff 4157 ad1e\n  04de 5f29 e667 0705 30c1 3f5d 4f14 2b36\n  f396 b1da 4cd9 ffe2 bdcd 1777 cd05 c5ae\n  a301 e295 82fa 16a5 be70 3478 f883 fb36\n  89b6 c1fb 664f 411b 0132 1295 3278 7285\nCheck:            5d98-b6db\n--- END GFSHARE SHARE words.txt.007 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.007.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.007\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 5d98b6db (the Check line,\n   without the dash):\n     (printf '\\007'; cat words.txt.007) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 1 more sheet, any 2 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. Make the key from the secret and its identifier, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n\ngfcombine checks nothing itself: step 2 is the check.\n"
+    },
+    {
+     "x": 8,
+     "hex": "b5e52cbac18cc99745be4b43a41e785984d2c589d9d6eaee0228bc791316962ed264abc7c44832283336eae408157545f57c2322c717447ff08ee4e7c745d729ca48f9c3e073ab123515ca84406d558ce61877f0d5929ca55633a9aa962a5b90ca86d00b9e056b9410ab25fff8b949deea51bf3132ebd81aaecb6aec9feb246ad97eb2a11c0a9698f88762ee561f57ce0ab204ac807a75ec7bfbc916fbf95af23427ec6433127085ad1ea1bf7d8aabce440c84abf05646b62710ae6410bf7161",
+     "check": "579a-3804",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.008 ---\nShare 008 · any 2 of 3\nSet:              3a9f-ec28\nSecret:           BIP-39 words\nData:\n  b5e5 2cba c18c c997 45be 4b43 a41e 7859\n  84d2 c589 d9d6 eaee 0228 bc79 1316 962e\n  d264 abc7 c448 3228 3336 eae4 0815 7545\n  f57c 2322 c717 447f f08e e4e7 c745 d729\n  ca48 f9c3 e073 ab12 3515 ca84 406d 558c\n  e618 77f0 d592 9ca5 5633 a9aa 962a 5b90\n  ca86 d00b 9e05 6b94 10ab 25ff f8b9 49de\n  ea51 bf31 32eb d81a aecb 6aec 9feb 246a\n  d97e b2a1 1c0a 9698 f887 62ee 561f 57ce\n  0ab2 04ac 807a 75ec 7bfb c916 fbf9 5af2\n  3427 ec64 3312 7085 ad1e a1bf 7d8a abce\n  440c 84ab f056 46b6 2710 ae64 10bf 7161\nCheck:            579a-3804\n--- END GFSHARE SHARE words.txt.008 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.008.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.008\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 579a3804 (the Check line,\n   without the dash):\n     (printf '\\010'; cat words.txt.008) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 1 more sheet, any 2 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. Make the key from the secret and its identifier, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n\ngfcombine checks nothing itself: step 2 is the check.\n"
+    },
+    {
+     "x": 9,
+     "hex": "c8b3ceeef73c1540ed64c201fa1058b61e0ff394abe2b4986a8c6cdf917c8acd8b02f596b6e01b02db93d93f89395c26a194c9e294196397ea3cd65b7f41e085144ceaf51b93f678b17d9070e9845317d7ba300a4daf2e96ffb65878406cf2ebfd5b49cf2c870f0c78f4c640c84ae98cbd57087d77beecff3b3c4ade2f33aac4ce9507b9f96349e18ebaa937917c3d1a48e78e3394365c7b9a0a79d90a4f12afb8437be2db537ab29fd01cc855d8501ac6871e50ea91836d431676e216c8d686",
+     "check": "ea72-702f",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.009 ---\nShare 009 · any 2 of 3\nSet:              3a9f-ec28\nSecret:           BIP-39 words\nData:\n  c8b3 ceee f73c 1540 ed64 c201 fa10 58b6\n  1e0f f394 abe2 b498 6a8c 6cdf 917c 8acd\n  8b02 f596 b6e0 1b02 db93 d93f 8939 5c26\n  a194 c9e2 9419 6397 ea3c d65b 7f41 e085\n  144c eaf5 1b93 f678 b17d 9070 e984 5317\n  d7ba 300a 4daf 2e96 ffb6 5878 406c f2eb\n  fd5b 49cf 2c87 0f0c 78f4 c640 c84a e98c\n  bd57 087d 77be ecff 3b3c 4ade 2f33 aac4\n  ce95 07b9 f963 49e1 8eba a937 917c 3d1a\n  48e7 8e33 9436 5c7b 9a0a 79d9 0a4f 12af\n  b843 7be2 db53 7ab2 9fd0 1cc8 55d8 501a\n  c687 1e50 ea91 836d 4316 76e2 16c8 d686\nCheck:            ea72-702f\n--- END GFSHARE SHARE words.txt.009 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.009.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.009\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print ea72702f (the Check line,\n   without the dash):\n     (printf '\\011'; cat words.txt.009) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 1 more sheet, any 2 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. Make the key from the secret and its identifier, with\n   `wct key` or the web page:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n\ngfcombine checks nothing itself: step 2 is the check.\n"
+    }
+   ],
+   "check_report": "Recovery check: set 3a9f-ec28, any 2 of 3\n\nShares combined from the finished sheets and compared with the secret:\n\n007,008: Recovered OK\n007,009: Recovered OK\n008,009: Recovered OK\n\nAll 3 combinations recover the secret.\nThere is no secret and no share data on this page.\n"
+  }
+ ],
+ "gfsplit": [
+  {
+   "tool": "gfsplit (libgfshare 2.0.0)",
+   "mode": "words",
+   "password": "abandon ability able about above absent absorb abstract",
+   "file_hex": "6162616e646f6e206162696c6974792061626c652061626f75742061626f766520616273656e74206162736f726220616273747261637420202020202020200a",
+   "k": 3,
+   "n": 5,
+   "shares": [
+    {
+     "x": 11,
+     "hex": "dbdaaf4f27c6475ae69937d116360ad5f9b5418cfc1d9cedd25903cc156507f74c2407176419c7e56b7c4d2e29c53c46d6df73824434a88b8545c54a5cf19803"
+    },
+    {
+     "x": 15,
+     "hex": "6f42df2c01a392f19af89d7c826ff28d6e19903b27f7861483c60f070a7336731d397352339d14b97b6dfabfe9225a85d8682cb144e24ef3f9f2c544e968d612"
+    },
+    {
+     "x": 26,
+     "hex": "a52e950b757b28855314ffa80f4f8f98484037ba853f23a9589085e7051fbd9700cf27a37ed618ff28513829ee0a3764534d9745122bf3ec00846a26fcd89e94"
+    },
+    {
+     "x": 52,
+     "hex": "54b9ee09c2dbd3ed1e7fe3805ce2ef394f07ace4f77832452bce3d0b71a1b36c17f6613a4ea88580ea9a71f2df1babe28f85d0287e885f0cf4c7ef8f2936f8a1"
+    },
+    {
+     "x": 211,
+     "hex": "ccf38494622c68973f561a6d5abed747e09aaa83edf85adc7f2e60abd7aa332bd5bd6223f9f0a846a866287e2f19ae6a877354399557c33d14bbf0c7071e0097"
+    }
+   ]
+  },
+  {
+   "tool": "gfsplit (libgfshare 2.0.0)",
+   "mode": "passphrase",
+   "password": "Correct Horse Battery Staple, 2026!",
+   "file_hex": "436f727265637420486f727365204261747465727920537461706c652c203230323621202020202020202020202020202020202020202020202020202020200a",
+   "k": 2,
+   "n": 4,
+   "shares": [
+    {
+     "x": 11,
+     "hex": "c73d234e3dab994caf8ac3dab37b8f06e87592b9804143ac33e5932c364b8bd8e3979de4f2cb1dc6fdd6f51afc8c52e408be5906fc3e74ef79b304998366033f"
+    },
+    {
+     "x": 15,
+     "hex": "b443b3971d44d65fbe2fd9e3beb54f11b82f4ab873978a8a4d05a19fa1c37bb8754442948a459e8df4541602af9aa3946d5aac48afdccb9b0392fe69e4a46256"
+    },
+    {
+     "x": 26,
+     "hex": "c3497d7cb5c262cda84a2377c3d99896a198e3fa9e8535b3477ad93fbc73505d2a0138251164c22c9c4aaf7c705fca25df30d0be7027543f1c787b42d2f7c5db"
+    },
+    {
+     "x": 52,
+     "hex": "5e236c6ed83c58e79525d07b34cfeb92c3b1747faa779fe72d641bd11186f6ea0258132a42a8f93845f4239880dee92ac300dd01802ec81e589096e4d993f7b5"
+    }
+   ]
+  }
+ ],
+ "combine": [
+  {
+   "name": "any 3 of 5",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.099 ---\nShare 099 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  cbd1 f4dd b354 3539 2399 80a0 dc6d 23e5\n  8f11 a046 54b7 5d7c c10c 5055 3d5f 1d6e\n  43ea 7cdc d83e 3e35 b65a 690e 572b 4d59\n  2655 446f a975 7ce9 97cd e807 babf 946d\nCheck:            ee2e-744c\n--- END GFSHARE SHARE words.txt.099 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.233 ---\nShare 233 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  eadc 76ad 5aeb 84ef 6bdb cc9a 6a49 e504\n  d2aa 276f f08d 7e53 0e19 5a8d ffc8 f9d2\n  40a0 b727 bd90 a63d 9bab d9dd c38a 944f\n  40f6 2424 df7a d299 4d62 f67f b1bc 1601\nCheck:            4bd9-1730\n--- END GFSHARE SHARE words.txt.233 ---\n"
+   ],
+   "secret": "abandon ability able about above absent absorb abstract",
+   "used": [
+    17,
+    99,
+    233
+   ]
+  },
+  {
+   "name": "all 5 of 5, extra shares ok",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.042 ---\nShare 042 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  a9e3 06b1 f853 ddd5 8dee 647c 27eb 17ed\n  be13 3dbc 85d5 2cac e091 824c 16f6 f8fb\n  eef4 f809 ceb5 15c1 8989 f8ce b4e7 50e9\n  a957 3f26 adae cfd2 93ba bbfa 3097 250f\nCheck:            77b1-8468\n--- END GFSHARE SHARE words.txt.042 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.099 ---\nShare 099 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  cbd1 f4dd b354 3539 2399 80a0 dc6d 23e5\n  8f11 a046 54b7 5d7c c10c 5055 3d5f 1d6e\n  43ea 7cdc d83e 3e35 b65a 690e 572b 4d59\n  2655 446f a975 7ce9 97cd e807 babf 946d\nCheck:            ee2e-744c\n--- END GFSHARE SHARE words.txt.099 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.180 ---\nShare 180 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  21f8 27b1 c7c9 fb70 8760 170c 1c65 52ef\n  2c89 734e 23b0 4820 6535 d464 625f 12bf\n  806c 2172 bf0e 3507 1349 6ef5 a6db 9798\n  d484 1d5d 3ce7 9ea6 e36c ab6e 2f24 f594\nCheck:            c8f1-1393\n--- END GFSHARE SHARE words.txt.180 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.233 ---\nShare 233 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  eadc 76ad 5aeb 84ef 6bdb cc9a 6a49 e504\n  d2aa 276f f08d 7e53 0e19 5a8d ffc8 f9d2\n  40a0 b727 bd90 a63d 9bab d9dd c38a 944f\n  40f6 2424 df7a d299 4d62 f67f b1bc 1601\nCheck:            4bd9-1730\n--- END GFSHARE SHARE words.txt.233 ---\n"
+   ],
+   "secret": "abandon ability able about above absent absorb abstract"
+  },
+  {
+   "name": "k = n = 5 passphrase",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE passphrase.txt.001 ---\nShare 001 · any 5 of 5\nSet:              af01-252d\nSecret:           passphrase\nIdentifier:       alice@example.com\nKey fingerprint:  yslp-y8tc\nData:\n  5afd e38a fa87 0665 ffa2 b6b4 291e dbb0\n  afd5 dff2 826a 4251 271f f7c5 9acc abd9\n  e675 9f36 5148 74a7 f1de 65df 1289 520c\n  4f0a 112b 2bfa 369a d885 479f f534 54d0\nCheck:            b747-a8a7\n--- END GFSHARE SHARE passphrase.txt.001 ---\n",
+    "--- BEGIN GFSHARE SHARE passphrase.txt.002 ---\nShare 002 · any 5 of 5\nSet:              af01-252d\nSecret:           passphrase\nIdentifier:       alice@example.com\nKey fingerprint:  yslp-y8tc\nData:\n  25cb 0f59 06ad cb5d b8dd d8bd f94b b10a\n  2567 01a4 ad23 5fe7 8842 cb69 bc9b ccbb\n  f85d d2a8 fc60 67e6 efcb c178 736a be1d\n  92ef 50b8 08d4 4b10 8ebe 7040 2d65 2c08\nCheck:            7c38-acfc\n--- END GFSHARE SHARE passphrase.txt.002 ---\n",
+    "--- BEGIN GFSHARE SHARE passphrase.txt.003 ---\nShare 003 · any 5 of 5\nSet:              af01-252d\nSecret:           passphrase\nIdentifier:       alice@example.com\nKey fingerprint:  yslp-y8tc\nData:\n  1bd0 2e2a 6760 9b84 136c b5d5 6611 5ace\n  166b 260c 34cc c745 ece4 d96c b577 f94c\n  5219 5a07 383f 562f 9ac7 272d 81c1 d071\n  1251 e497 ba1f aff9 74f4 58ff 4843 ef6e\nCheck:            a2a8-092b\n--- END GFSHARE SHARE passphrase.txt.003 ---\n",
+    "--- BEGIN GFSHARE SHARE passphrase.txt.004 ---\nShare 004 · any 5 of 5\nSet:              af01-252d\nSecret:           passphrase\nIdentifier:       alice@example.com\nKey fingerprint:  yslp-y8tc\nData:\n  a1b1 da93 22f8 ee1b 1ccb 3718 8fee d58f\n  58db ad6c f53e ce44 4ec1 c19a 24ce fdcc\n  6607 07bd 108f 17c0 03d6 e53a ba69 8b0a\n  9cd6 51a1 b77d bc57 164f 4e07 7a22 bcb1\nCheck:            2306-ad82\n--- END GFSHARE SHARE passphrase.txt.004 ---\n",
+    "--- BEGIN GFSHARE SHARE passphrase.txt.005 ---\nShare 005 · any 5 of 5\nSet:              af01-252d\nSecret:           passphrase\nIdentifier:       alice@example.com\nKey fingerprint:  yslp-y8tc\nData:\n  6a32 cc76 83ea 5031 e313 221a 1395 7d20\n  c9b3 7e1c 5f8d ce54 c422 4bc3 3722 ab61\n  ab56 0d1a f855 00fe 2d3e 4d1e 32cc b1bb\n  aba3 5972 0dc1 bc1a e2b2 96b8 289a 5dc4\nCheck:            d8c2-4dca\n--- END GFSHARE SHARE passphrase.txt.005 ---\n"
+   ],
+   "secret": "Correct Horse Battery Staple, 2026!"
+  },
+  {
+   "name": "shares 1 and 255",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.001 ---\nShare 001 · any 2 of 2\nSet:              b493-3cc0\nSecret:           BIP-39 words\nData:\n  a241 aa1d 8e2b 69db 250d 4bdc 2fe5 7919\n  38ab f18a cd40 9e15 fe49 473e 015b f50d\n  b0eb 6ae0 a9ef 699a 01e3 a445 03f3 9929\n  32e3 9aa8 602d 268b 5bfe 8d49 e108 3d5b\nCheck:            83ed-1b14\n--- END GFSHARE SHARE words.txt.001 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.255 ---\nShare 255 · any 2 of 2\nSet:              b493-3cc0\nSecret:           BIP-39 words\nData:\n  2ee8 859e e985 a919 8ba9 1cd3 60a2 79a9\n  4f65 cacc 6a08 9ccb a026 4077 d969 0869\n  094b c946 46f3 b0d7 c6ff acb1 61b4 cbfb\n  185a 2222 9ec1 ed63 7bab 5bd3 8c1d e48f\nCheck:            59d5-0a10\n--- END GFSHARE SHARE words.txt.255 ---\n"
+   ],
+   "secret": "abandon ability able about above absent absorb abstract"
+  },
+  {
+   "name": "too few",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.042 ---\nShare 042 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  a9e3 06b1 f853 ddd5 8dee 647c 27eb 17ed\n  be13 3dbc 85d5 2cac e091 824c 16f6 f8fb\n  eef4 f809 ceb5 15c1 8989 f8ce b4e7 50e9\n  a957 3f26 adae cfd2 93ba bbfa 3097 250f\nCheck:            77b1-8468\n--- END GFSHARE SHARE words.txt.042 ---\n"
+   ],
+   "error": "1 more"
+  },
+  {
+   "name": "typo caught by the check value",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.042 ---\nShare 042 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  a9e2 06b1 f853 ddd5 8dee 647c 27eb 17ed\n  be13 3dbc 85d5 2cac e091 824c 16f6 f8fb\n  eef4 f809 ceb5 15c1 8989 f8ce b4e7 50e9\n  a957 3f26 adae cfd2 93ba bbfa 3097 250f\nCheck:            77b1-8468\n--- END GFSHARE SHARE words.txt.042 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.099 ---\nShare 099 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  cbd1 f4dd b354 3539 2399 80a0 dc6d 23e5\n  8f11 a046 54b7 5d7c c10c 5055 3d5f 1d6e\n  43ea 7cdc d83e 3e35 b65a 690e 572b 4d59\n  2655 446f a975 7ce9 97cd e807 babf 946d\nCheck:            ee2e-744c\n--- END GFSHARE SHARE words.txt.099 ---\n"
+   ],
+   "error": "check value",
+   "bad": 42
+  },
+  {
+   "name": "typo among k+1: set aside",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.042 ---\nShare 042 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  a9e2 06b1 f853 ddd5 8dee 647c 27eb 17ed\n  be13 3dbc 85d5 2cac e091 824c 16f6 f8fb\n  eef4 f809 ceb5 15c1 8989 f8ce b4e7 50e9\n  a957 3f26 adae cfd2 93ba bbfa 3097 250f\nCheck:            77b1-8468\n--- END GFSHARE SHARE words.txt.042 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.099 ---\nShare 099 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  cbd1 f4dd b354 3539 2399 80a0 dc6d 23e5\n  8f11 a046 54b7 5d7c c10c 5055 3d5f 1d6e\n  43ea 7cdc d83e 3e35 b65a 690e 572b 4d59\n  2655 446f a975 7ce9 97cd e807 babf 946d\nCheck:            ee2e-744c\n--- END GFSHARE SHARE words.txt.099 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.180 ---\nShare 180 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  21f8 27b1 c7c9 fb70 8760 170c 1c65 52ef\n  2c89 734e 23b0 4820 6535 d464 625f 12bf\n  806c 2172 bf0e 3507 1349 6ef5 a6db 9798\n  d484 1d5d 3ce7 9ea6 e36c ab6e 2f24 f594\nCheck:            c8f1-1393\n--- END GFSHARE SHARE words.txt.180 ---\n"
+   ],
+   "secret": "abandon ability able about above absent absorb abstract",
+   "mistyped": [
+    42
+   ]
+  },
+  {
+   "name": "mixed sets rejected",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.042 ---\nShare 042 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  a9e3 06b1 f853 ddd5 8dee 647c 27eb 17ed\n  be13 3dbc 85d5 2cac e091 824c 16f6 f8fb\n  eef4 f809 ceb5 15c1 8989 f8ce b4e7 50e9\n  a957 3f26 adae cfd2 93ba bbfa 3097 250f\nCheck:            77b1-8468\n--- END GFSHARE SHARE words.txt.042 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.233 ---\nShare 233 · any 3 of 5\nSet:              0000-0000\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nKey fingerprint:  wcnt-6rra\nData:\n  a179 30e1 9381 2cac 8013 15cd cc49 99f2\n  9b66 6ad3 28d9 5516 1f06 8488 e8ce b67b\n  9714 f9ab 42a1 cb47 9f89 17ac 9625 78a8\n  5d2a f96e bf94 9bf3 ac25 65e1 9a2d 7d32\nCheck:            1222-c045\n--- END GFSHARE SHARE words.txt.233 ---\n"
+   ],
+   "error": "disagree on the set"
+  },
+  {
+   "name": "wrong share among k+1 identified",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.042 ---\nShare 042 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  a9e3 06b1 f853 ddd5 8dee 647c 27eb 17ed\n  be13 3dbc 85d5 2cac e091 824c 16f6 f8fb\n  eef4 f809 ceb5 15c1 8989 f8ce b4e7 50e9\n  a957 3f26 adae cfd2 93ba bbfa 3097 250f\nCheck:            77b1-8468\n--- END GFSHARE SHARE words.txt.042 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.099 ---\nShare 099 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  cbd1 f4dd b354 3539 2399 80a0 dc6d 23e5\n  8f11 a046 54b7 5d7c c10c 5055 3d5f 1d6e\n  43ea 7cdc d83e 3e35 b65a 690e 572b 4d59\n  2655 446f a975 7ce9 97cd e807 babf 946d\nCheck:            ee2e-744c\n--- END GFSHARE SHARE words.txt.099 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.233 ---\nShare 233 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nKey fingerprint:  wcnt-6rra\nData:\n  a179 30e1 9381 2cac 8013 15cd cc49 99f2\n  9b66 6ad3 28d9 5516 1f06 8488 e8ce b67b\n  9714 f9ab 42a1 cb47 9f89 17ac 9625 78a8\n  5d2a f96e bf94 9bf3 ac25 65e1 9a2d 7d32\nCheck:            1222-c045\n--- END GFSHARE SHARE words.txt.233 ---\n"
+   ],
+   "secret": "abandon ability able about above absent absorb abstract",
+   "inconsistent": [
+    233
+   ]
+  },
+  {
+   "name": "wrong share among exactly k: detected",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.042 ---\nShare 042 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  a9e3 06b1 f853 ddd5 8dee 647c 27eb 17ed\n  be13 3dbc 85d5 2cac e091 824c 16f6 f8fb\n  eef4 f809 ceb5 15c1 8989 f8ce b4e7 50e9\n  a957 3f26 adae cfd2 93ba bbfa 3097 250f\nCheck:            77b1-8468\n--- END GFSHARE SHARE words.txt.042 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.233 ---\nShare 233 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nKey fingerprint:  wcnt-6rra\nData:\n  a179 30e1 9381 2cac 8013 15cd cc49 99f2\n  9b66 6ad3 28d9 5516 1f06 8488 e8ce b67b\n  9714 f9ab 42a1 cb47 9f89 17ac 9625 78a8\n  5d2a f96e bf94 9bf3 ac25 65e1 9a2d 7d32\nCheck:            1222-c045\n--- END GFSHARE SHARE words.txt.233 ---\n"
+   ],
+   "error": "valid secret"
+  },
+  {
+   "name": "duplicate share",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.017 ---\nShare 017 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  e9b6 3c7a b3f8 7be1 3454 825d 75b7 1b05\n  b69d 1479 5343 b245 ae51 9f72 3808 6372\n  dc06 c1d9 34b6 f5ba fe9e 00a8 8939 d70a\n  6fe2 a783 bdf6 f915 39a2 a9db 86e0 5ec4\nCheck:            5f8f-1e32\n--- END GFSHARE SHARE words.txt.017 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.042 ---\nShare 042 · any 3 of 5\nSet:              909c-d4dc\nLabel:            family backup 2026\nSecret:           BIP-39 words\nIdentifier:       alice@example.com\nIdentifier:       alice backup\nKey fingerprint:  wcnt-6rra\nData:\n  a9e3 06b1 f853 ddd5 8dee 647c 27eb 17ed\n  be13 3dbc 85d5 2cac e091 824c 16f6 f8fb\n  eef4 f809 ceb5 15c1 8989 f8ce b4e7 50e9\n  a957 3f26 adae cfd2 93ba bbfa 3097 250f\nCheck:            77b1-8468\n--- END GFSHARE SHARE words.txt.042 ---\n"
+   ],
+   "error": "given twice"
+  }
+ ],
+ "check_large": {
+  "mode": "words",
+  "secret": "abandon ability able about above absent absorb abstract",
+  "k": 5,
+  "xs": [
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100,
+   110,
+   120,
+   130,
+   140,
+   150
+  ],
+  "set": "1505-1505",
+  "coefficients_hex": [
+   "288f4185809db94326b7b6c7406286d6d6349788f1bd79f994be4f06faa7ab6769599399d60001d6302436f43bfe336b2d02df6336dfa530bd42d3eb178226f9",
+   "af0d76abdd51487596170c91c5aa32294d057864d0e7fdd7af777557ce0fb6f5ef1c28c9606ca3bfc7f11ce8fa2e4d232ec3a6aaa359bcea5b50e88116a44192",
+   "f8d2dc70d75d90518913cae93e019695fee4c0b04c60db2794323edd3fc0fa07960962a95cad226f21bf7ae77f2b6b3e5e7519a5439a90303efde6b69c4123d5",
+   "3e78e3e9e9d84768c1973fa01341bf37d16abf9ded1100c9958734a0b59d20cc819909a66481b833944c6f4035cc85197863da5bc0872729aa8bb3f924752106"
+  ],
+  "check_report": "Recovery check: set 1505-1505, any 5 of 15\n\nShares combined from the finished sheets and compared with the secret:\n\n010,020,030,040,050: Recovered OK\n010,020,030,040,060: Recovered OK\n010,020,030,040,070: Recovered OK\n010,020,030,040,080: Recovered OK\n010,020,030,040,090: Recovered OK\n010,020,030,040,100: Recovered OK\n010,020,030,040,110: Recovered OK\n010,020,030,040,120: Recovered OK\n010,020,030,040,130: Recovered OK\n010,020,030,040,140: Recovered OK\n010,020,030,040,150: Recovered OK\n\nAll 3,003 combinations recover the secret. That is too many to list: the\n11 above prove the rest (spec/shares.md section 3.1).\nThere is no secret and no share data on this page.\n"
+ }
+}

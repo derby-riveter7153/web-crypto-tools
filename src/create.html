@@ -1,0 +1,89 @@
+  <h1>Create a key</h1>
+  <p class="note">Make a key, check what you wrote down, then print the recovery kit. Do all three in one sitting: this page keeps nothing once you leave it.</p>
+
+  <section aria-labelledby="h-key">
+  <h2 id="h-key">1. Secret and identifier</h2>
+  <fieldset class="modes">
+    <legend>Secret</legend>
+    <label class="inline"><input type="radio" name="mode" value="words" checked> Random words</label>
+    <label class="inline"><input type="radio" name="mode" value="passphrase"> Passphrase</label>
+  </fieldset>
+  <label for="secret" id="secretlabel">Words (BIP-39)</label>
+  <textarea id="secret" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="secretcheck"></textarea>
+  <div class="row">
+    <button id="generate" type="button">Generate</button>
+    <select id="count" aria-label="Number of words">
+      <option value="8" selected>8 words · 88 bits</option>
+      <option value="12">12 words · 132 bits</option>
+      <option value="16">16 words · 176 bits</option>
+      <option value="24">24 words · 264 bits</option>
+    </select>
+    <span id="secretcheck" class="check" aria-live="polite"></span>
+  </div>
+  <p class="note" id="wordsnote">Let the page choose the words rather than making them up. Write them on paper, in order.</p>
+  <p class="note warn" id="passnote" hidden>At least 20 characters. Case, accents and punctuation matter; only spacing is tidied. A passphrase you made up is only as strong as it is unpredictable, and people are predictable: random words are safer.</p>
+
+  <label for="ident">Identifier <span class="hint">(plain ASCII, such as an email address; capitals don't matter)</span></label>
+  <input id="ident" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <p class="note">Not secret, but needed to recover. Use one that is yours alone. It's printed on the recovery kit.</p>
+
+  <div class="row">
+    <button id="derive" type="button">Create the key</button>
+    <button id="clear" type="button" class="secondary">Clear all</button>
+    <span id="status" class="msg" role="status" aria-live="polite"></span>
+  </div>
+
+  <div id="keyresult" class="result" hidden>
+    <span id="fplabel"><strong>Key fingerprint</strong></span>
+    <output id="fp" class="fingerprint" aria-labelledby="fplabel"></output>
+    <p class="note">Whenever you type the secret and identifier again, this fingerprint shows you have the same key. It isn't secret.</p>
+    <details>
+      <summary>Public and private key</summary>
+      <label for="pub">Public key <span class="hint">(give it to someone, or a tool, to encrypt files to you)</span></label>
+      <textarea id="pub" rows="3" readonly spellcheck="false"></textarea>
+      <div class="row"><button id="copypub" type="button" class="secondary">Copy</button></div>
+      <label for="key">Private key <span class="hint">(opens everything encrypted to you; you can always make it again, so there's no need to save it)</span></label>
+      <textarea id="key" class="keytext" rows="3" readonly spellcheck="false"></textarea>
+      <div class="row"><button id="copykey" type="button" class="secondary">Copy</button></div>
+      <p class="note mono" id="params"></p>
+    </details>
+  </div>
+  </section>
+
+  <section id="s-again" aria-labelledby="h-again" hidden>
+  <h2 id="h-again">2. Check what you wrote down</h2>
+  <p class="note">Type the secret again <strong>from your paper</strong>. It's hidden above while you do. A miscopied word is easy to fix now and impossible later.</p>
+  <label for="again">The secret, from your paper</label>
+  <textarea id="again" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="againcheck"></textarea>
+  <div class="row"><span id="againcheck" class="check" aria-live="polite"></span></div>
+  </section>
+
+  <section id="s-kit" aria-labelledby="h-kit" hidden>
+  <h2 id="h-kit">3. Recovery kit</h2>
+  <p class="note">What you, or someone you trust, will need to get your files back: the identifier, the key fingerprint, where the files are, and how to recover.</p>
+  <label for="ktitle">Title <span class="hint">(what this protects)</span></label>
+  <input id="ktitle" type="text" placeholder="e.g. Family documents" autocomplete="off">
+  <label for="kwhere">Where the encrypted files are <span class="hint">(one place per line)</span></label>
+  <textarea id="kwhere" rows="3" placeholder="Google Drive, folder backups/documents&#10;USB drive “BackupDrive” in the desk drawer"></textarea>
+  <label for="knotes">Notes <span class="hint">(optional; printed on every packet)</span></label>
+  <textarea id="knotes" rows="2"></textarea>
+
+  <label class="inline"><input id="dosplit" type="checkbox" checked> Split the secret into shares</label>
+  <div id="splitbox">
+    <div class="row kn">
+      <label for="k" class="inline">Any <input id="k" type="number" min="2" max="255" value="3" inputmode="numeric"></label>
+      <label for="n" class="inline">of <input id="n" type="number" min="2" max="255" value="5" inputmode="numeric"> shares recover it</label>
+    </div>
+    <p class="note">3 of 5: you can lose two shares and still recover, and a thief needs three. You get a packet to print for each person or place, and one for yourself with no share in it.</p>
+  </div>
+  <p class="note" id="nosplit" hidden>The kit has no secret on it, so your paper copy will be the only one. Keep it somewhere safe, apart from the kit.</p>
+
+  <div class="row">
+    <button id="make" type="button">Make the kit</button>
+    <button id="print" type="button" class="secondary" disabled>Print everything</button>
+    <span id="kitstatus" class="msg" role="status" aria-live="polite"></span>
+  </div>
+  <p class="note warn" id="printwarn" hidden></p>
+  </section>
+
+  <div id="kit"></div>

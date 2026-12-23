@@ -1,0 +1,303 @@
+{
+ "spec": "spec/archive.md v1",
+ "made_by": "python/tools/make_archive_vectors.py",
+ "keys": {
+  "alice": {
+   "secret": "abandon ability able about above absent absorb abstract",
+   "identifier": "alice@example.com",
+   "identity": "AGE-SECRET-KEY-PQ-10MSTH8GZRTXC73W36J86LJYETV0NRX9GX0MP4DPNKMGYLTP7CV3SCDXNE8",
+   "fingerprint": "wcnt-6rra"
+  },
+  "bob": {
+   "identity": "AGE-SECRET-KEY-PQ-1850T3VSLN4W29ALN4DG3GWH4R0VSSNQT7YDNEFPPD6FSMHTX0PSQ83TPSV",
+   "note": "second recipient, a public key only"
+  }
+ },
+ "base": {
+  "file": "vectors-2026-12-17T051455Z-base.backup.tar",
+  "id": "9a5198d2-0922-430f-9f64-59f1197df343",
+  "name": "vectors-2026-12-17T051455Z-base",
+  "wrapper_sha256": "461950f9f696e4f72ac1281cc2e5faefebc4e5ed78886c1d8fdd4a4f2c5cc0f7",
+  "restored": [
+   {
+    "path": "Café.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 3,
+    "sha256": "8088da219c162b1c3733594fe2015156ee7b84042ea821ad552e9448e8cbbcdd"
+   },
+   {
+    "path": "Café.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 3,
+    "sha256": "13a717cfaf6cf44760af64aa969f88a6a632ba73875cac9628314ff6164c962a"
+   },
+   {
+    "path": "Photo.jpg",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 5,
+    "sha256": "aee610558292023758a4229ddcf75f167c9904313a83cf795232ed7f7e2131c9"
+   },
+   {
+    "path": "a",
+    "type": "dir",
+    "mode": "0755",
+    "mtime_ns": 1767225600000000000
+   },
+   {
+    "path": "a/b",
+    "type": "dir",
+    "mode": "0755",
+    "mtime_ns": 1767225600000000000
+   },
+   {
+    "path": "a/b/two.bin",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 4096,
+    "sha256": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193"
+   },
+   {
+    "path": "a/one.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 4,
+    "sha256": "2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806"
+   },
+   {
+    "path": "back\\slash",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 2,
+    "sha256": "8185d5e4c340bf13a2f2933e13c90727a16ea6991a2314f36bfa5eadfe58fb87"
+   },
+   {
+    "path_b64": "YmFk/y50eHQ=",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 9,
+    "sha256": "f8d4dd2ee48bc2341567d11905195fde23f9a5af75c9c264ce808778d11fe1b6"
+   },
+   {
+    "path": "empty",
+    "type": "dir",
+    "mode": "0755",
+    "mtime_ns": 1767225600000000000
+   },
+   {
+    "path": "link",
+    "type": "symlink",
+    "target": "a/one.txt",
+    "mtime_ns": 1767225600000000000
+   },
+   {
+    "path": "new\nline",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 2,
+    "sha256": "1843653496800edfd0d30326c82f53b0338ed408468cca4a2f1b52f2f6395fc9"
+   },
+   {
+    "path": "photo.jpg",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 5,
+    "sha256": "8c6fb1e9e37a1aea1d308c785192e1a17d71cef08c7f50a68d2e0ab292b2e7f4"
+   },
+   {
+    "path": "rename-me.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 17,
+    "sha256": "8eafe0e972bcf44e2c9fc3653ac394c849e1f8c2f12d0a67b307e66214170b2c"
+   },
+   {
+    "path": "run.sh",
+    "type": "file",
+    "mode": "0755",
+    "mtime_ns": 1767225600000000000,
+    "size": 18,
+    "sha256": "299001868fb8c02fd431c336c6d058f5558c5dff5b5af5e6fe04b870a6a9cbba"
+   },
+   {
+    "path": "same-size.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 4,
+    "sha256": "63c1dd951ffedf6f7fd968ad4efa39b8ed584f162f46e715114ee184f8de9201"
+   },
+   {
+    "path": "zero",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "delta": {
+  "file": "vectors-2026-12-17T051455Z-delta.backup.tar",
+  "id": "f433fd65-1efd-45e9-9ed7-b4d1b6f5e598",
+  "name": "vectors-2026-12-17T051455Z-delta",
+  "base": "9a5198d2-0922-430f-9f64-59f1197df343",
+  "wrapper_sha256": "0b13156f8f8f63f2a1869291278f4a046fcea147b14c0bf0c81003c1a3ea09e5",
+  "stored_files": 4,
+  "restored": [
+   {
+    "path": "Café.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 3,
+    "sha256": "8088da219c162b1c3733594fe2015156ee7b84042ea821ad552e9448e8cbbcdd"
+   },
+   {
+    "path": "Café.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 3,
+    "sha256": "13a717cfaf6cf44760af64aa969f88a6a632ba73875cac9628314ff6164c962a"
+   },
+   {
+    "path": "Photo.jpg",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 5,
+    "sha256": "aee610558292023758a4229ddcf75f167c9904313a83cf795232ed7f7e2131c9"
+   },
+   {
+    "path": "a",
+    "type": "dir",
+    "mode": "0755",
+    "mtime_ns": 1767312000000000000
+   },
+   {
+    "path": "a/b",
+    "type": "dir",
+    "mode": "0755",
+    "mtime_ns": 1767312000000000000
+   },
+   {
+    "path": "a/b/two.bin",
+    "type": "file",
+    "mode": "0600",
+    "mtime_ns": 1767225600000000000,
+    "size": 4096,
+    "sha256": "c8f5d0341d54d951a71b136e6e2afcb14d11ed8489a7ae126a8fee0df6ecf193"
+   },
+   {
+    "path": "a/one.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767312000000000000,
+    "size": 13,
+    "sha256": "b03856542513a7e16806f9a2efb96bf4e75a5c736797ad8c5b359afafc926bb7"
+   },
+   {
+    "path_b64": "YmFk/y50eHQ=",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 9,
+    "sha256": "f8d4dd2ee48bc2341567d11905195fde23f9a5af75c9c264ce808778d11fe1b6"
+   },
+   {
+    "path": "c.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767312000000000000,
+    "size": 16,
+    "sha256": "5c67924a26172856fca530ad23dda58bd081067da75538d8fed410ec3f6a7470"
+   },
+   {
+    "path": "empty",
+    "type": "dir",
+    "mode": "0755",
+    "mtime_ns": 1767312000000000000
+   },
+   {
+    "path": "link",
+    "type": "symlink",
+    "target": "c.txt",
+    "mtime_ns": 1767312000000000000
+   },
+   {
+    "path": "new\nline",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 2,
+    "sha256": "1843653496800edfd0d30326c82f53b0338ed408468cca4a2f1b52f2f6395fc9"
+   },
+   {
+    "path": "photo.jpg",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 5,
+    "sha256": "8c6fb1e9e37a1aea1d308c785192e1a17d71cef08c7f50a68d2e0ab292b2e7f4"
+   },
+   {
+    "path": "renamed.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 17,
+    "sha256": "8eafe0e972bcf44e2c9fc3653ac394c849e1f8c2f12d0a67b307e66214170b2c"
+   },
+   {
+    "path": "run.sh",
+    "type": "file",
+    "mode": "0755",
+    "mtime_ns": 1767225600000000000,
+    "size": 18,
+    "sha256": "299001868fb8c02fd431c336c6d058f5558c5dff5b5af5e6fe04b870a6a9cbba"
+   },
+   {
+    "path": "same-size.txt",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 4,
+    "sha256": "4a8d8134f29b0b7b60c126f5532bc9f5d9bb73037373cf6fb872d81f1dcefdfd"
+   },
+   {
+    "path": "zero",
+    "type": "file",
+    "mode": "0644",
+    "mtime_ns": 1767225600000000000,
+    "size": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  ]
+ },
+ "collisions_on_macos": [
+  [
+   "Photo.jpg",
+   "photo.jpg"
+  ],
+  [
+   "Café.txt",
+   "Café.txt"
+  ]
+ ],
+ "excluded": [
+  ".DS_Store"
+ ]
+}
