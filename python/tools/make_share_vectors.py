@@ -48,6 +48,9 @@ SPLITS = [
     ("words24-2of3", {"mode": "words", "secret": " ".join(
         ["zoo", "legal", "winner", "thank", "year", "wave", "sausage", "worth"] * 3),
         "id": None, "fingerprint": None}, 2, [7, 8, 9], "", []),
+    # an age passphrase: the words open the files, and "home" is only their name
+    ("direct-3of5", {"mode": "direct", "secret": KEYS[0]["secret"]}, 3, [5, 60, 119, 201, 254],
+     "family backup 2026", ["home"]),
 ]
 
 out = {"spec": "spec/shares.md v1",
@@ -62,7 +65,7 @@ for n in (62, 63, 64):  # len(F) = 64, 64, 128
 
 made = {}
 for name, kv, k, xs, label, ids in SPLITS:
-    pw = __import__("wct.keyspec").keyspec.password_for(kv["secret"], kv["mode"])
+    pw = shares.password_for(kv["secret"], kv["mode"])
     f = shares.secret_file(pw)
     c = coeffs(name, k, len(f))
     fp = kv.get("fingerprint") if ids else None
@@ -96,7 +99,7 @@ out["check_large"] = {"mode": "words", "secret": KEYS[0]["secret"], "k": 5, "xs"
 
 with tempfile.TemporaryDirectory() as d:
     for kv, k, n in ((KEYS[0], 3, 5), (KEYS[7], 2, 4)):
-        pw = __import__("wct.keyspec").keyspec.password_for(kv["secret"], kv["mode"])
+        pw = shares.password_for(kv["secret"], kv["mode"])
         src = Path(d) / "secret"
         src.write_bytes(shares.secret_file(pw))
         for old in Path(d).glob("g.*"):
@@ -130,6 +133,8 @@ out["combine"] = [
      "secret": out["splits"][1]["password"]},
     {"name": "shares 1 and 255", "sheets": [s["sheet"] for s in e],
      "secret": out["splits"][2]["password"]},
+    {"name": "age passphrase", "sheets": [s["sheet"] for s in out["splits"][4]["shares"][1:4]],
+     "secret": out["splits"][4]["password"], "used": [60, 119, 201]},
     {"name": "too few", "sheets": [a[0]["sheet"], a[1]["sheet"]], "error": "1 more"},
     {"name": "typo caught by the check value", "sheets": [a[0]["sheet"], typo, a[2]["sheet"]],
      "error": "check value", "bad": 42},

@@ -1,4 +1,4 @@
-"""wct source / backup / upload / history / check / download / verify / restore / keys / kit."""
+"""wct passphrase / source / backup / upload / history / check / download / verify / restore / keys / kit."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import agecli, archive, backup, catalog, destination, keyspec, kit, manifest, prompt, rclone
+from . import agecli, archive, backup, catalog, destination, keyspec, kit, manifest, passphrase, prompt, rclone
 from .catalog import CatalogError, Source
 from .excludes import DEFAULT_EXCLUDES, PatternError, validate
 
@@ -69,9 +69,37 @@ def recipient_key(pub: str) -> dict:
     return {"public_key": pub, "fingerprint": fp}
 
 
-def identity_for(keys: list[dict], identity_file: str | None = None, want: str | None = None) -> str:
-    """The private key for one of `keys`: from a file, or by asking for a passphrase and
-    checking it against the key's fingerprint (and public key, when known)."""
+def ask_words(name: str, right) -> agecli.Passphrase:
+    """Ask for the words of a passphrase until right(words) says they are the ones."""
+    tries = 3 if sys.stdin.isatty() else 1
+    for attempt in range(tries):
+        try:
+            words = passphrase.from_typed(prompt.read_secret(f"Words for {name!r}: "))
+            if right(words):
+                return words
+            msg = f"these aren't the words for {name!r}"
+        except EOFError:
+            raise Fail("no words given", 2) from None
+        except keyspec.InputError as e:
+            msg = str(e)
+        if attempt + 1 < tries:
+            err(msg + "; try again")
+    raise Fail(msg)
+
+
+def identity_for(keys: list[dict], identity_file: str | None = None, want: str | None = None,
+                 opens=None) -> agecli.Secret:
+    """What opens files encrypted to `keys`. For a passphrase, its words, checked with
+    opens(words), or against the stored check value. Otherwise the private key for one of them:
+    from a file, or by asking for a passphrase and checking it against the key's fingerprint
+    (and public key, when known)."""
+    direct = next((k for k in keys if k.get("scheme") == passphrase.SCHEME), None)
+    if direct:
+        if identity_file or want:
+            raise Fail("this is encrypted with a passphrase, not to a key: leave out "
+                       + ("--identity-file" if identity_file else "--key"), 2)
+        name = direct.get("identifier", "")
+        return ask_words(name, opens or (lambda words: passphrase.check(name, words)))
     if identity_file:
         lines = [l.strip() for l in Path(identity_file).read_text().splitlines()]
         ids = [l for l in lines if l.startswith("AGE-SECRET-KEY-PQ-1")]
@@ -112,7 +140,70 @@ def identity_for(keys: list[dict], identity_file: str | None = None, want: str |
     raise Fail(msg)
 
 
+# ---- stored passphrases -------------------------------------------------------------------
+
+def cmd_passphrase_add(a) -> int:
+    name = passphrase.canonical_name(a.name)
+    if passphrase.exists(name):
+        raise Fail(f"a passphrase named {name!r} is stored already", 2)
+    try:
+        if a.generate:
+            if not sys.stdin.isatty():
+                raise Fail("--generate shows the words and asks for them back: run it in a terminal", 2)
+            words = agecli.Passphrase(" ".join(keyspec.generate_words(a.generate)))
+            print(f"Write these words on paper, in order:\n\n  {words.words}\n")
+            ask_words(name, lambda typed: typed == words)
+        else:
+            words = passphrase.from_typed(prompt.read_secret(f"Words for {name!r}: "))
+            if passphrase.from_typed(prompt.read_secret("Again: ")) != words:
+                raise Fail("the two entries differ", 2)
+    except (keyspec.InputError, EOFError) as e:
+        raise Fail(str(e), 2) from None
+    passphrase.add(name, words)
+    print(f"stored {name}: {len(words.words.split())} words")
+    info(f"Only a check value is stored ({passphrase.path(name)}), not the words: your paper is the only copy.\n"
+         f"next: wct source add PATH --label LABEL --remote REMOTE --passphrase {name}")
+    return 0
+
+
+def cmd_passphrase_list(a) -> int:
+    names = passphrase.names()
+    if not names:
+        info("no passphrases stored yet: wct passphrase add NAME --generate")
+    for n in names:
+        users = passphrase.used_by(n)
+        print(f"{n:<24} {'used by ' + ', '.join(users) if users else 'not used by a source'}")
+    return 0
+
+
+def cmd_passphrase_check(a) -> int:
+    name = passphrase.canonical_name(a.name)
+    passphrase.ident(name)  # it must be stored: say so before asking
+    ask_words(name, lambda words: passphrase.check(name, words))
+    print("✓ the words match")
+    return 0
+
+
+def cmd_passphrase_remove(a) -> int:
+    passphrase.remove(a.name)
+    info(f"{passphrase.canonical_name(a.name)} removed. Files encrypted with its words still open with them.")
+    return 0
+
+
 # ---- sources ------------------------------------------------------------------------------
+
+def _use_passphrase(name: str) -> dict:
+    """The source's setting for a stored passphrase."""
+    name = passphrase.canonical_name(name)
+    return {"name": name, "id": passphrase.ident(name)}
+
+
+def _describe(cfg: dict) -> list[str]:
+    """What the source's archives are encrypted to, a line each."""
+    if cfg.get("passphrase"):
+        return [f"passphrase {cfg['passphrase']['name']}"]
+    return [f"{k['fingerprint']}  {k.get('identifier', '(public key only)')}" for k in cfg["keys"]]
+
 
 def check_readable(path: str) -> None:
     """D14: macOS protects some folders; explain Full Disk Access rather than skip files."""
@@ -149,19 +240,29 @@ def cmd_source_add(a) -> int:
         validate(a.exclude or [])
     except PatternError as e:
         raise Fail(str(e), 2) from None
-    if not a.id and not a.recipient:
-        raise Fail("give at least one key: --id IDENTIFIER (asks for its passphrase) or "
-                   "--recipient age1pq1…", 2)
+    if a.passphrase and (a.id or a.recipient):
+        raise Fail("give --passphrase, or keys (--id, --recipient): age can't combine them in one file", 2)
+    name = a.passphrase
+    if not (name or a.id or a.recipient):
+        stored = passphrase.names()
+        if len(stored) != 1:
+            raise Fail("say what to encrypt with: --passphrase NAME"
+                       + (f" (stored: {', '.join(stored)})" if stored else ", after wct passphrase add NAME --generate")
+                       + ", or keys with --id IDENTIFIER or --recipient age1pq1…", 2)
+        name = stored[0]
+    direct = _use_passphrase(name) if name else None
     rclone.binary()
     remote = destination.normalize(a.remote)
     destination.ensure_mounted(remote)  # before asking for passphrases
-    keys = [new_passphrase_key(i, a.passphrase) for i in a.id or []]
+    keys = [new_passphrase_key(i, a.freeform) for i in a.id or []]
     keys += [recipient_key(r) for r in a.recipient or []]
     if len({k["fingerprint"] for k in keys}) != len(keys):
         raise Fail("the same key is given twice", 2)
     warnings = destination.prepare(remote, label) if destination.is_local(remote) else []
     cfg = {"catalog": 1, "label": label, "path": path, "keys": keys, "remote": remote,
            "default_excludes": not a.no_default_excludes, "exclude": a.exclude or []}
+    if direct:
+        cfg["passphrase"] = direct
     if a.work_dir:
         cfg["work_dir"] = os.path.realpath(os.path.expanduser(a.work_dir))
     src.save(cfg)
@@ -169,8 +270,8 @@ def cmd_source_add(a) -> int:
     print(f"  remote  {remote}" + ("  (a folder; marked for this source)" if destination.is_local(remote) else ""))
     for w in warnings:
         err(w)
-    for k in keys:
-        print(f"  key     {k['fingerprint']}  {k.get('identifier', '(public key only)')}")
+    for line in _describe(cfg):
+        print(f"  key     {line}")
     info(f"catalog: {src.dir}\nnext: wct backup --base -s {label}")
     return 0
 
@@ -178,14 +279,15 @@ def cmd_source_add(a) -> int:
 def cmd_source_list(a) -> int:
     all_ = catalog.sources()
     if not all_:
-        info("no sources yet: wct source add PATH --label LABEL --remote REMOTE --id IDENTIFIER")
+        info("no sources yet: wct source add PATH --label LABEL --remote REMOTE --passphrase NAME")
         return 0
     for s in all_:
         cfg = s.load()
         arcs = s.archives()
         last = arcs[-1]["created"][:10] if arcs else "never"
-        fps = ", ".join(k["fingerprint"] for k in cfg["keys"])
-        print(f"{s.label:<16} {cfg['path']}\n{'':16} keys {fps}; last backup {last}; remote {cfg['remote']}")
+        fps = (_describe(cfg)[0] if cfg.get("passphrase")
+               else "keys " + ", ".join(k["fingerprint"] for k in cfg["keys"]))
+        print(f"{s.label:<16} {cfg['path']}\n{'':16} {fps}; last backup {last}; remote {cfg['remote']}")
     return 0
 
 
@@ -195,6 +297,8 @@ def cmd_source_show(a) -> int:
     print(f"label             {cfg['label']}")
     print(f"path              {cfg['path']}")
     print(f"remote            {cfg['remote']}")
+    if cfg.get("passphrase"):
+        print(f"passphrase        {cfg['passphrase']['name']}")
     for k in cfg["keys"]:
         print(f"key               {k['fingerprint']}  {k.get('identifier', '(public key only)')}"
               + (f"  [{k['secret']}]" if k.get("secret") else ""))
@@ -245,10 +349,16 @@ def cmd_source_edit(a) -> int:
         if len(left) == len(cfg["keys"]):
             raise Fail(f"no key with fingerprint {fp}", 2)
         cfg["keys"] = left
-    cfg["keys"] += [new_passphrase_key(i, a.passphrase) for i in a.add_id or []]
+    if a.passphrase and (a.add_id or a.add_recipient):
+        raise Fail("give --passphrase, or keys (--add-id, --add-recipient): age can't combine them in one file", 2)
+    if a.passphrase:  # instead of the keys
+        cfg["passphrase"], cfg["keys"] = _use_passphrase(a.passphrase), []
+    elif a.add_id or a.add_recipient:  # instead of the passphrase
+        cfg.pop("passphrase", None)
+    cfg["keys"] += [new_passphrase_key(i, a.freeform) for i in a.add_id or []]
     cfg["keys"] += [recipient_key(r) for r in a.add_recipient or []]
-    if not cfg["keys"]:
-        raise Fail("a source needs at least one key", 2)
+    if not cfg["keys"] and not cfg.get("passphrase"):
+        raise Fail("a source needs at least one key, or a passphrase", 2)
     if len({k["fingerprint"] for k in cfg["keys"]}) != len(cfg["keys"]):
         raise Fail("the same key is given twice", 2)
     s.save(cfg)
@@ -300,6 +410,17 @@ def _finish(s: Source, cfg: dict, pending: Path) -> dict:
     return rec
 
 
+def secret_for(cfg: dict, identity_file: str | None = None, want: str | None = None) -> agecli.Secret:
+    """What opens a source's archives, asked for and checked."""
+    if cfg.get("passphrase"):
+        used = cfg["passphrase"]
+        if passphrase.ident(used["name"]) != used["id"]:
+            raise Fail(f"the passphrase stored as {used['name']!r} isn't the one source {cfg['label']} was set up "
+                       f"with; to use it: wct source edit -s {cfg['label']} --passphrase {used['name']}")
+        return identity_for(backup.key_entries(cfg), identity_file, want)
+    return identity_for(cfg["keys"], identity_file, want)
+
+
 def cmd_backup(a) -> int:
     s = catalog.resolve(a.source)
     cfg = s.load()
@@ -313,7 +434,7 @@ def cmd_backup(a) -> int:
     kind = "base" if a.base else "delta"
     if kind == "delta" and not s.current_base():
         raise Fail("no base yet: make one with wct backup --base", 2)
-    identity = identity_for(cfg["keys"], a.identity_file, a.key)  # 1. a typo is caught now
+    identity = secret_for(cfg, a.identity_file, a.key)  # 1. a typo is caught now
     base = s.current_base()
     info(f"{'base' if kind == 'base' else 'delta of ' + base['name'] + ' (' + base['id'][:8] + ')'}: "
          f"reading {cfg['path']}, encrypting, then verifying…")
@@ -444,7 +565,7 @@ def cmd_verify(a) -> int:
     from .verify import verify
     w = _open(a.file)
     info(f"{w.info['name']} ({w.info['kind']}, id {w.info['id'][:8]})")
-    identity = identity_for(_keys_for(w), a.identity_file, a.key)
+    identity = identity_for(_keys_for(w), a.identity_file, a.key, lambda words: archive.opens(w, words))
     info("decrypting and checking every file…")
     rep = verify(w, identity)
     for st, p in rep.statuses:
@@ -466,7 +587,8 @@ def cmd_restore(a) -> int:
         raise Fail("give a base, and optionally its newest delta", 2)
     files.sort(key=lambda w: w.info["kind"] != "base")
     base, delta = files[0], (files[1] if len(files) > 1 else None)
-    identity = identity_for(_keys_for(base), a.identity_file, a.key)
+    identity = identity_for(_keys_for(base), a.identity_file, a.key,
+                            lambda words: all(archive.opens(w, words) for w in files))
     info(f"restoring {base.info['name']}" + (f" + {delta.info['name']}" if delta else "")
          + f" into {a.to}…")
     rep = restore(base, delta, identity, os.path.expanduser(a.to))
@@ -484,17 +606,18 @@ def cmd_restore(a) -> int:
 def cmd_keys_check(a) -> int:
     s = catalog.resolve(a.source)
     cfg = s.load()
-    identity_for(cfg["keys"], None, a.key)
+    secret_for(cfg, None, a.key)
     print("✓ the passphrase matches")
     return 0
 
 
 def kit_input(cfg: dict, a) -> dict:
     """The kit's details for a source: its passphrase keys, where its archives go, and the options."""
-    keys = [{"id": k["identifier"], "mode": k["secret"], "fingerprint": k["fingerprint"]}
+    keys = [{"id": cfg["passphrase"]["name"], "mode": "direct"}] if cfg.get("passphrase") else [
+            {"id": k["identifier"], "mode": k["secret"], "fingerprint": k["fingerprint"]}
             for k in cfg["keys"] if k.get("identifier") and k.get("secret") and k.get("fingerprint")]
     if not keys:
-        raise Fail(f"source {cfg['label']} has no passphrase key: a kit is for keys made from a secret", 2)
+        raise Fail(f"source {cfg['label']} has no key made from a secret: a kit is for keys made from a secret", 2)
     remote = cfg["remote"]
     where = (f"Folder {remote} on an external drive" if destination.is_local(remote)
              else f"rclone remote {remote}")
@@ -545,6 +668,23 @@ def register(sub) -> None:
         p.add_argument("--key", metavar="IDENTIFIER", help="which passphrase key to use")
         p.add_argument("--identity-file", metavar="FILE", help="a private key file instead of a passphrase")
 
+    pp = sub.add_parser("passphrase", help="store, check or forget the words that encrypt your backups "
+                                           "(only a check value is kept)")
+    ps = pp.add_subparsers(dest="passphrase_command", required=True, metavar="COMMAND")
+    p = ps.add_parser("add", help="store BIP-39 words under a name")
+    p.add_argument("name", metavar="NAME", help="a name for the words, e.g. home; it isn't secret, and isn't needed to decrypt")
+    p.add_argument("--generate", nargs="?", type=int, choices=(8, 12, 16, 24), const=8, metavar="N",
+                   help="make N random words (default 8), show them, and ask for them back from your paper")
+    p.set_defaults(func=cmd_passphrase_add)
+    p = ps.add_parser("list", help="the names stored, and which sources use them")
+    p.set_defaults(func=cmd_passphrase_list)
+    p = ps.add_parser("check", help="check (or practise) the words")
+    p.add_argument("name", metavar="NAME")
+    p.set_defaults(func=cmd_passphrase_check)
+    p = ps.add_parser("remove", help="forget a passphrase that no source uses")
+    p.add_argument("name", metavar="NAME")
+    p.set_defaults(func=cmd_passphrase_remove)
+
     so = sub.add_parser("source", help="add, list, show, edit or remove sources")
     ss = so.add_subparsers(dest="source_command", required=True, metavar="COMMAND")
     p = ss.add_parser("add", help="create a source")
@@ -552,8 +692,11 @@ def register(sub) -> None:
     p.add_argument("--label", required=True)
     p.add_argument("--remote", required=True, help="where archives go: an rclone remote (gdrive:backups/photos) or a folder "
                         "on a drive (/Volumes/Backup/photos)")
-    p.add_argument("--id", action="append", metavar="IDENTIFIER", help="a passphrase key (repeatable)")
-    p.add_argument("--passphrase", action="store_true", help="treat secrets as passphrases even if they look like BIP-39 words")
+    p.add_argument("--passphrase", metavar="NAME", help="encrypt with a stored passphrase (wct passphrase add); "
+                        "the default when just one is stored")
+    p.add_argument("--id", action="append", metavar="IDENTIFIER",
+                   help="or: encrypt to a key derived from a secret and this identifier (repeatable)")
+    p.add_argument("--freeform", action="store_true", help="with --id: the secret is a passphrase even if it looks like BIP-39 words")
     p.add_argument("--recipient", action="append", metavar="AGE1PQ1…", help="a key by its public key (repeatable)")
     p.add_argument("--exclude", action="append", metavar="PATTERN")
     p.add_argument("--no-default-excludes", action="store_true")
@@ -572,8 +715,9 @@ def register(sub) -> None:
     p.add_argument("--add-exclude", action="append", metavar="PATTERN")
     p.add_argument("--remove-exclude", action="append", metavar="PATTERN")
     p.add_argument("--default-excludes", choices=("on", "off"))
-    p.add_argument("--add-id", action="append", metavar="IDENTIFIER")
-    p.add_argument("--passphrase", action="store_true")
+    p.add_argument("--passphrase", metavar="NAME", help="encrypt with this stored passphrase, instead of what is used now")
+    p.add_argument("--add-id", action="append", metavar="IDENTIFIER", help="add a derived key (replaces a passphrase)")
+    p.add_argument("--freeform", action="store_true", help="with --add-id: the secret is a passphrase, not words")
     p.add_argument("--add-recipient", action="append", metavar="AGE1PQ1…")
     p.add_argument("--remove-key", action="append", metavar="FINGERPRINT")
     p.set_defaults(func=cmd_source_edit)
@@ -611,14 +755,14 @@ def register(sub) -> None:
     p.add_argument("--to", required=True, metavar="DIR")
     key_opts(p)
     p.set_defaults(func=cmd_restore)
-    k = sub.add_parser("keys", help="check a passphrase against a source's key")
+    k = sub.add_parser("keys", help="check that you have the secret for a source")
     ks = k.add_subparsers(dest="keys_command", required=True, metavar="COMMAND")
-    p = ks.add_parser("check", help="check (or practise) the passphrase")
+    p = ks.add_parser("check", help="check (or practise) the words or passphrase")
     src_opt(p)
     p.add_argument("--key", metavar="IDENTIFIER")
     p.set_defaults(func=cmd_keys_check)
 
-    p = sub.add_parser("kit", help="print the recovery kit for a source (no secret on it), and a link to print it")
+    p = sub.add_parser("kit", help="print the recovery kit for a source (no secret on it)")
     src_opt(p)
     p.add_argument("--title", help="the kit's title (default: the source's label)")
     p.add_argument("--where", action="append", metavar="TEXT",
@@ -629,4 +773,4 @@ def register(sub) -> None:
     p.set_defaults(func=cmd_kit)
 
 
-ERRORS = (Fail, CatalogError, archive.ArchiveError, backup.BackupError, rclone.RcloneError)
+ERRORS = (Fail, CatalogError, passphrase.PassphraseError, archive.ArchiveError, backup.BackupError, rclone.RcloneError)

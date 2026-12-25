@@ -42,7 +42,7 @@ const PAGES = [
   { file: 'index.html', name: 'home', link: './', nav: 'Home', title: 'web-crypto-tools' },
   { file: 'create.html', name: 'create', nav: 'Create a key', title: 'Create a key' },
   { file: 'crypt.html', name: 'crypt', nav: 'Encrypt or decrypt', title: 'Encrypt or decrypt' },
-  { file: 'recover.html', name: 'recover', nav: 'Recover', title: 'Recover a key' },
+  { file: 'recover.html', name: 'recover', nav: 'Recover', title: 'Recover' },
 ];
 const nav = (here) => PAGES.map((p) => (p === here ? `<strong aria-current="page">${p.nav}</strong>` : `<a href="${p.link ?? p.file}">${p.nav}</a>`)).join(' · ');
 

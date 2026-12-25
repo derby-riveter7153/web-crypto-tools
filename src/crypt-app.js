@@ -1,24 +1,42 @@
 // crypt.html: encrypt and decrypt files and text.
 import { parseRecipients, encryptStream, encryptText, decryptStream, decryptText } from './agefile.js';
 import { mode as outputMode, describeMode, openSinks, clearStored, MEMORY_WARN_BYTES } from './output.js';
-import { $, el, say, busy, nextPaint, copyText, deriveKey, readPrivateKey, secretForm, footer } from './ui.js';
+import { $, el, say, busy, nextPaint, copyText, deriveKey, readPrivateKey, canonicalSecret, mark, secretForm, footer } from './ui.js';
 
 const status = $('status');
 
 // ---- 1. The key ---------------------------------------------------------------------------
 
-let key = null; // from deriveKey or readPrivateKey
+let key = null; // from deriveKey or readPrivateKey, or { passphrase }
 
 const form = secretForm({
-  onEdit: () => setKey(null),
-  onMode: (mode) => { $('identbox').hidden = mode === 'key'; },
+  onEdit: () => { setKey(null); showAgain(); },
+  onMode: (mode) => { $('identbox').hidden = mode === 'key' || mode === 'direct'; showAgain(); },
 });
 $('ident').addEventListener('input', () => setKey(null));
+$('again').addEventListener('input', () => { setKey(null); showAgain(); });
+
+const task = () => document.querySelector('input[name=task]:checked').value;
+// Encrypting with words alone has no fingerprint to show a mistyped word, so they are typed twice.
+const needAgain = () => form.mode() === 'direct' && task() === 'encrypt';
+function sameTwice() {
+  try {
+    return canonicalSecret($('again').value, 'direct') === canonicalSecret($('secret').value, 'direct');
+  } catch {
+    return false;
+  }
+}
+function showAgain() {
+  $('againbox').hidden = !needAgain();
+  if (!$('again').value.trim()) mark($('againcheck'), '');
+  else if (sameTwice()) mark($('againcheck'), '✓ The same words', 'ok');
+  else mark($('againcheck'), 'Not the same yet', '');
+}
 
 function setKey(k) {
   key = k;
   $('fp').value = k?.fingerprint ?? '';
-  $('keyresult').hidden = !k;
+  $('keyresult').hidden = !k?.fingerprint;
   if (!k) say(status, '');
   update();
 }
@@ -27,6 +45,13 @@ $('derive').addEventListener('click', () => busy($('derive'), status, async () =
   setKey(null);
   const mode = form.mode();
   const secret = $('secret').value;
+  if (mode === 'direct') {
+    const passphrase = canonicalSecret(secret, mode);
+    if (needAgain() && !sameTwice()) throw new Error('The two boxes don\'t hold the same words.');
+    setKey({ passphrase });
+    say(status, '✓ Ready.');
+    return;
+  }
   say(status, mode === 'key' ? 'Reading the key…' : 'Making the key… (this takes a few seconds)');
   const k = mode === 'key' ? await readPrivateKey(secret) : await deriveKey(secret, $('ident').value, mode);
   if (secret !== $('secret').value || mode !== form.mode()) return; // edited meanwhile
@@ -36,12 +61,13 @@ $('derive').addEventListener('click', () => busy($('derive'), status, async () =
 
 // ---- Encrypt or decrypt -------------------------------------------------------------------
 
-const task = () => document.querySelector('input[name=task]:checked').value;
 function showTask() {
   const enc = task() === 'encrypt';
   $('s-encrypt').hidden = !enc;
   $('s-decrypt').hidden = enc;
   $('keynote').hidden = !enc;
+  showAgain();
+  if (key?.passphrase && needAgain() && !sameTwice()) setKey(null); // set while decrypting
 }
 for (const r of document.querySelectorAll('input[name=task]')) r.addEventListener('change', showTask);
 
@@ -180,12 +206,16 @@ const encStatus = $('encstatus');
 function recipients() {
   const list = parseRecipients($('others').value);
   if ($('tome').checked) {
-    if (!key) throw new Error('Set your key first (step 1), or untick “To my key”.');
+    if (!key) throw new Error('Set your words or key first (step 1), or untick “With my words, or to my key”.');
+    if (key.passphrase) {
+      if (list.length) throw new Error('age can\'t combine words with public keys in one file. Clear the public keys, or use a key in step 1.');
+      return { passphrase: key.passphrase };
+    }
     list.unshift(key.recipient);
   }
   return [...new Set(list)];
 }
-const encrypted = (n) => `Encrypted to ${n} key${n > 1 ? 's' : ''}.`;
+const encrypted = (r) => (r.passphrase ? 'Encrypted with the words.' : `Encrypted to ${r.length} key${r.length > 1 ? 's' : ''}.`);
 
 $('encfilebtn').addEventListener('click', () => {
   let r;
@@ -197,20 +227,20 @@ $('encfilebtn').addEventListener('click', () => {
   }
   runFiles({
     msgEl: encStatus, box: $('encresult'), slot: 'encrypt', files: [...$('encfile').files],
-    rename: (name) => `${name}.age`, stream: (f) => encryptStream(f, r), done: encrypted(r.length),
+    rename: (name) => `${name}.age`, stream: (f) => encryptStream(f, r), done: encrypted(r),
   });
 });
 $('enctextbtn').addEventListener('click', () => runText(encStatus, $('encresult'), async () => {
   const r = recipients();
   showText($('encresult'), await encryptText($('enctext').value, r), encStatus);
-  return encrypted(r.length);
+  return encrypted(r);
 }));
 
 // ---- 2. Decrypt -----------------------------------------------------------------------------
 
 const decStatus = $('decstatus');
 $('decfilebtn').addEventListener('click', () => {
-  const { identity } = key;
+  const identity = key.identity ?? key;
   runFiles({
     msgEl: decStatus, box: $('decresult'), slot: 'decrypt', files: [...$('decfile').files],
     rename: (name) => (/.\.age$/i.test(name) ? name.slice(0, -4) : `${name}.decrypted`),
@@ -218,14 +248,14 @@ $('decfilebtn').addEventListener('click', () => {
   });
 });
 $('dectextbtn').addEventListener('click', () => runText(decStatus, $('decresult'), async () => {
-  showText($('decresult'), await decryptText($('dectext').value, key.identity), decStatus);
+  showText($('decresult'), await decryptText($('dectext').value, key.identity ?? key), decStatus);
   return 'Decrypted.';
 }));
 
 // ---- Clear all, and start -------------------------------------------------------------------
 
 $('clear').addEventListener('click', () => {
-  for (const id of ['ident', 'others', 'enctext', 'dectext', 'encfile', 'decfile']) $(id).value = '';
+  for (const id of ['ident', 'again', 'others', 'enctext', 'dectext', 'encfile', 'decfile']) $(id).value = '';
   $('tome').checked = true;
   form.set('');
   for (const box of [$('encresult'), $('decresult')]) clearResult(box);

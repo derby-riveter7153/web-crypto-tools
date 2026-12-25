@@ -1,13 +1,15 @@
   <h1>Create a key</h1>
-  <p class="note">Make a key, check what you wrote down, then print the recovery kit. Do all three in one sitting: this page keeps nothing once you leave it.</p>
+  <p class="note">Choose the secret, check what you wrote down, then print the recovery kit. Do all three in one sitting: this page keeps nothing once you leave it.</p>
 
   <section aria-labelledby="h-key">
-  <h2 id="h-key">1. Secret and identifier</h2>
+  <h2 id="h-key">1. The secret</h2>
   <fieldset class="modes">
-    <legend>Secret</legend>
-    <label class="inline"><input type="radio" name="mode" value="words" checked> Random words</label>
-    <label class="inline"><input type="radio" name="mode" value="passphrase"> Passphrase</label>
+    <legend>Encrypt with</legend>
+    <label class="inline"><input type="radio" name="mode" value="direct" checked> Random words</label>
+    <label class="inline"><input type="radio" name="mode" value="words"> A key made from random words</label>
+    <label class="inline"><input type="radio" name="mode" value="passphrase"> A key made from a passphrase</label>
   </fieldset>
+  <p class="note" id="kindnote"></p>
   <label for="secret" id="secretlabel">Words (BIP-39)</label>
   <textarea id="secret" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="secretcheck"></textarea>
   <div class="row">
@@ -23,9 +25,9 @@
   <p class="note" id="wordsnote">Let the page choose the words rather than making them up. Write them on paper, in order.</p>
   <p class="note warn" id="passnote" hidden>At least 20 characters. Case, accents and punctuation matter; only spacing is tidied. A passphrase you made up is only as strong as it is unpredictable, and people are predictable: random words are safer.</p>
 
-  <label for="ident">Identifier <span class="hint">(plain ASCII, such as an email address; capitals don't matter)</span></label>
+  <label for="ident"><span id="identlabel">Identifier</span> <span class="hint" id="identhint"></span></label>
   <input id="ident" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-  <p class="note">Not secret, but needed to recover. Use one that is yours alone. It's printed on the recovery kit.</p>
+  <p class="note" id="identnote"></p>
 
   <div class="row">
     <button id="derive" type="button">Create the key</button>
@@ -60,7 +62,7 @@
 
   <section id="s-kit" aria-labelledby="h-kit" hidden>
   <h2 id="h-kit">3. Recovery kit</h2>
-  <p class="note">What you, or someone you trust, will need to get your files back: the identifier, the key fingerprint, where the files are, and how to recover.</p>
+  <p class="note">What you, or someone you trust, will need to get your files back: what opens them, where they are, and how to recover.</p>
   <label for="ktitle">Title <span class="hint">(what this protects)</span></label>
   <input id="ktitle" type="text" placeholder="e.g. Family documents" autocomplete="off">
   <label for="kwhere">Where the encrypted files are <span class="hint">(one place per line)</span></label>

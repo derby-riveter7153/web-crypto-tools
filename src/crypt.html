@@ -6,23 +6,30 @@
   </fieldset>
 
   <section aria-labelledby="h-key">
-  <h2 id="h-key">1. Your key</h2>
+  <h2 id="h-key">1. Your words or key</h2>
   <p class="note" id="keynote">To encrypt only to other people's public keys, skip this step.</p>
   <fieldset class="modes">
     <legend>From</legend>
-    <label class="inline"><input type="radio" name="mode" value="words" checked> Words</label>
-    <label class="inline"><input type="radio" name="mode" value="passphrase"> Passphrase</label>
+    <label class="inline"><input type="radio" name="mode" value="direct" checked> Words</label>
+    <label class="inline"><input type="radio" name="mode" value="words"> Words and identifier</label>
+    <label class="inline"><input type="radio" name="mode" value="passphrase"> Passphrase and identifier</label>
     <label class="inline"><input type="radio" name="mode" value="key"> Private key</label>
   </fieldset>
+  <p class="note">Your recovery kit says which: “age passphrase” means the words alone, and anything with a key fingerprint needs its identifier too.</p>
   <label for="secret" id="secretlabel">Words (BIP-39)</label>
   <textarea id="secret" class="keytext" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="secretcheck"></textarea>
   <div class="row"><span id="secretcheck" class="check" aria-live="polite"></span></div>
+  <div id="againbox">
+    <label for="again">The words again <span class="hint">(a wrong word here would lock the files for good)</span></label>
+    <textarea id="again" class="keytext" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="againcheck"></textarea>
+    <div class="row"><span id="againcheck" class="check" aria-live="polite"></span></div>
+  </div>
   <div id="identbox">
     <label for="ident">Identifier <span class="hint">(as on your recovery kit)</span></label>
     <input id="ident" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   </div>
   <div class="row">
-    <button id="derive" type="button">Use this key</button>
+    <button id="derive" type="button">Use this</button>
     <button id="clear" type="button" class="secondary">Clear all</button>
     <span id="status" class="msg" role="status" aria-live="polite"></span>
   </div>
@@ -31,13 +38,13 @@
     <output id="fp" class="fingerprint" aria-labelledby="fplabel"></output>
     <p class="note">Is this the fingerprint on your recovery kit? If not, the secret or the identifier is mistyped.</p>
   </div>
-  <p class="note">No key yet? <a href="create.html">Create one</a>. Only have shares? <a href="recover.html">Recover it</a>.</p>
+  <p class="note">Nothing yet? <a href="create.html">Create a key</a>. Only have shares? <a href="recover.html">Recover it</a>.</p>
   </section>
 
   <section id="s-encrypt" aria-labelledby="h-enc">
   <h2 id="h-enc">2. Encrypt</h2>
-  <label class="inline"><input id="tome" type="checkbox" checked> To my key</label>
-  <label for="others">To other people <span class="hint">(optional: their public keys, age1pq1…, one per line)</span></label>
+  <label class="inline"><input id="tome" type="checkbox" checked> With my words, or to my key</label>
+  <label for="others">To other people <span class="hint">(optional: their public keys, age1pq1…, one per line; not together with words alone)</span></label>
   <textarea id="others" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
   <label for="encfile">Files <span class="hint">(one or several)</span></label>
   <input id="encfile" type="file" multiple>

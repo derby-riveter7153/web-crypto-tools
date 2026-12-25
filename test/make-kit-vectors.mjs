@@ -24,6 +24,8 @@ const inputs = [
     keys: [key(vectors[7]), { ...key(vectors[13]), id: '  Backups 2026: Ivy & Co. ~#1 ' }],
     where: '/Volumes/Backup/photos',
   },
+  { title: 'Direct', keys: [{ id: 'Home', mode: 'direct' }] },
+  { title: 'Direct, shared', keys: [{ id: 'home', mode: 'direct' }], set: '909c-d4dc', k: 3, n: 5, where: 'Google Drive' },
 ];
 const kits = inputs.map((input) => {
   const kit = makeKit(input);

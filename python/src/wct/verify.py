@@ -7,7 +7,7 @@ import json
 import os
 from dataclasses import dataclass, field
 
-from . import archive, manifest
+from . import agecli, archive, manifest
 
 
 @dataclass
@@ -73,7 +73,7 @@ def compare(report: Report, stored: dict[str, tuple[str, object]], control: dict
             report.statuses.append(("EXTRA", path))
 
 
-def verify(w: archive.Wrapper, identity: str) -> Report:
+def verify(w: archive.Wrapper, identity: agecli.Secret) -> Report:
     report = Report()
     stored: dict[str, tuple[str, object]] = {}
     control: dict[str, bytes] = {}

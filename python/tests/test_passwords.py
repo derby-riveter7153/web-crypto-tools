@@ -11,7 +11,7 @@ from datetime import datetime
 import pytest
 
 from conftest import ROOT, keygen_available
-from wct import agecli, archive, catalog, passwords
+from wct import agecli, archive, catalog, passphrase, passwords
 from wct.cli import build_parser
 from wct.cli_archive import Fail
 
@@ -103,6 +103,30 @@ def test_verify_with_the_passphrase(home, monkeypatch, capsys):
     with pytest.raises(Fail, match="doesn't match the key"):
         run("--out-dir", str(home), "--user", "bob", "--verify")
     assert not run.scratch.exists() and sorted(p.name for p in home.iterdir()) == ["2026-12-19_alice_passwords.csv.age"]
+
+
+@pytest.mark.skipif(not os.path.isdir("/dev/shm"), reason="needs /dev/shm")
+@needs_age
+def test_with_a_stored_passphrase(home, monkeypatch, capsys):
+    """The words are asked for before the export, and the result is always checked."""
+    words = passphrase.from_typed(ALICE["secret"])
+    passphrase.add("home", words)
+    src = catalog.Source("docs")
+    src.save({**src.load(), "keys": [], "passphrase": {"name": "home", "id": passphrase.ident("home")}})
+    monkeypatch.setattr(sys, "stdin", io.StringIO("abandon " * 11 + "about\n"))
+    run = Run([])
+    with pytest.raises(Fail):
+        run("--out-dir", str(home), "--user", "alice")
+    assert run.asked == 0 and not any(home.iterdir())  # the wrong words: nothing was exported
+    with pytest.raises(Fail, match="can't combine"):
+        run("--out-dir", str(home), "--user", "alice", "-s", "docs", "--recipient", BOB["recipient"])
+    monkeypatch.setattr(sys, "stdin", io.StringIO(ALICE["secret"] + "\n"))
+    run = Run([export()])
+    assert run("--out-dir", str(home), "--user", "alice") == 0
+    o, e = capsys.readouterr()
+    assert "✓ decrypts to the export" in e and "encrypted with the passphrase home" in o
+    assert agecli.decrypt((home / "2026-12-19_alice_passwords.csv.age").read_bytes(), words) == EXPORT
+    assert not run.scratch.exists()
 
 
 @pytest.mark.skipif(not os.path.isdir("/dev/shm"), reason="needs /dev/shm")

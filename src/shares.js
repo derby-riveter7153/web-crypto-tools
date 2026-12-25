@@ -23,8 +23,9 @@ export const gfDiv = (a, b) => {
 export const BLOCK = 64;
 export const DEFAULT_K = 3;
 export const DEFAULT_N = 5;
-export const STEMS = { words: 'words.txt', passphrase: 'passphrase.txt' };
-export const MODE_NAMES = { words: 'BIP-39 words', passphrase: 'passphrase' };
+// direct: BIP-39 words used as an age passphrase as they are, with no key derived from them.
+export const STEMS = { words: 'words.txt', passphrase: 'passphrase.txt', direct: 'words.txt' };
+export const MODE_NAMES = { words: 'BIP-39 words', passphrase: 'passphrase', direct: 'age passphrase' };
 
 export class ShareError extends Error {}
 
@@ -166,6 +167,19 @@ export function recoveryNote(s) {
   const more = k - 1;
   const what = s.mode === 'passphrase' ? 'the passphrase' : 'the BIP-39 words';
   const ident = s.identifiers.length ? 'an identifier above' : 'its identifier';
+  const last = s.mode === 'direct' ? [
+    '5. The words open the files as they are. For a file ending .age, run',
+    '     age -d -o FILE FILE.age',
+    '   and type them when it asks: lowercase, in full, one space between.',
+    '   The recovery kit says how to open backup archives. The web page',
+    '   takes these sheets, and gives the words:',
+    `   ${PAGE}/recover.html`,
+  ] : [
+    `5. Make the key from the secret and ${ident}, with`,
+    '   `wct key` or the web page:',
+    `   ${PAGE}/recover.html`,
+    ...(s.fingerprint ? [`   Its fingerprint must be ${s.fingerprint}.`] : []),
+  ];
   const lines = [
     'Recovering with gfshare instead of the web page',
     '(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come',
@@ -187,10 +201,7 @@ export function recoveryNote(s) {
     `     gfcombine -o ${stem} ${stem}.*`,
     `4. The first line of ${stem} is the secret (${what}); the`,
     '   spaces after it are padding.',
-    `5. Make the key from the secret and ${ident}, with`,
-    '   `wct key` or the web page:',
-    `   ${PAGE}/recover.html`,
-    ...(s.fingerprint ? [`   Its fingerprint must be ${s.fingerprint}.`] : []),
+    ...last,
     '',
     ...(s.fingerprint
       ? ['gfcombine checks nothing itself: step 2 and the fingerprint are the', 'checks.']
@@ -275,7 +286,7 @@ export function parseSheets(text, source = '') {
       else if (key === 'label') cur.label = value;
       else if (key === 'secret') {
         const mode = Object.keys(MODE_NAMES).find((k) => MODE_NAMES[k].toLowerCase() === value.toLowerCase());
-        if (!mode) throw new ShareError(`${where}: Secret should be "${MODE_NAMES.words}" or "${MODE_NAMES.passphrase}"`);
+        if (!mode) throw new ShareError(`${where}: Secret should be "${MODE_NAMES.words}", "${MODE_NAMES.passphrase}" or "${MODE_NAMES.direct}"`);
         cur.mode = mode;
       } else if (key === 'identifier') cur.identifiers.push(value);
       else if (key === 'key fingerprint') {
@@ -357,10 +368,10 @@ export function checkShares(shares) {
 /** Step 6, the cheap check. Returns { secret, mode }. */
 export function decodeSecret(data, mode) {
   const secret = readSecretFile(data);
-  if (mode === 'words' || mode === null) {
-    try { return { secret: canonicalWords(secret), mode: 'words' }; } catch (e) {
+  if (mode !== 'passphrase') {
+    try { return { secret: canonicalWords(secret), mode: mode ?? 'words' }; } catch (e) {
       if (!(e instanceof InputError)) throw e;
-      if (mode === 'words') throw new ShareError("the combined secret isn't BIP-39 words: wrong or mixed shares");
+      if (mode !== null) throw new ShareError("the combined secret isn't BIP-39 words: wrong or mixed shares");
     }
   }
   try { return { secret: canonicalPassphrase(secret), mode: 'passphrase' }; } catch (e) {
@@ -423,7 +434,7 @@ export async function recover(shares, fingerprintOf = null) {
     }
   } else if (candidates.length && (candidates.length === 1 || candidates[0].subs.length > candidates[1].subs.length)) {
     chosen = candidates[0];
-    if (!expected) notes.push('no key fingerprint on the shares: compare the key with your records');
+    if (!expected && mode !== 'direct') notes.push('no key fingerprint on the shares: compare the key with your records');
   }
   if (chosen) {
     const good = new Set(chosen.subs.flat().map((s) => s.number));
@@ -497,7 +508,7 @@ export function checkReport({ shares, check }) {
 export function makeSet(secret, mode, k = DEFAULT_K, n = DEFAULT_N, {
   xs = null, label = '', identifiers = [], fingerprint = null, setId = null, coefficients = null,
 } = {}) {
-  const data = secretFile(passwordFor(secret, mode));
+  const data = secretFile(passwordFor(secret, mode === 'direct' ? 'words' : mode));
   if (!(Number.isInteger(k) && Number.isInteger(n) && k >= 2 && k <= n && n <= 255)) {
     throw new ShareError('need 2 ≤ threshold ≤ shares ≤ 255');
   }

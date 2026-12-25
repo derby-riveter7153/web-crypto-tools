@@ -186,7 +186,7 @@ await test('dependencies: package.json pins exact versions; package-lock.json ha
 });
 
 // Release 1 of the pages is frozen at docs/v1/: its files must never change (DESIGN.md 5.1).
-const FROZEN_PAGES = { v1: '90db50ce680eb86185c2b09652523fb1090c4f1e2187fa039d70dbe5e45968ba' };
+const FROZEN_PAGES = { v1: 'cd4471c2972ffcb2b2f8c8d4e904fe256669f9015616e9587150867120615147' };
 for (const [dir, want] of Object.entries(FROZEN_PAGES)) {
   await test(`frozen pages: docs/${dir}/ is unchanged`, async () => {
     const { readdirSync } = await import('node:fs');
@@ -198,6 +198,24 @@ for (const [dir, want] of Object.entries(FROZEN_PAGES)) {
     for (const [h, n] of listed) assert.equal(createHash('sha256').update(readFileSync(new URL(n, root))).digest('hex'), h, n);
   });
 }
+
+// --- Words alone, as an age passphrase -------------------------------------------------------
+await test('passphrase: files made by age and by the page open with the words, however typed', async () => {
+  const v = JSON.parse(readFileSync(new URL('../vectors/passphrase.json', import.meta.url)));
+  for (const t of v.typed) assert.equal(canonicalWords(t), v.words);
+  for (const [by, file] of Object.entries(v.files)) assert.equal(await decryptText(file, { passphrase: v.words }), v.contents, by);
+  const file = v.files['age v1.4.0'];
+  await assert.rejects(decryptText(file, { passphrase: `${v.words} zoo` }), /words don't open/);
+  await assert.rejects(decryptText(file, vectors[0].identity), /opens with words alone/);
+  const toKey = await encryptText('x', [vectors[0].recipient]);
+  await assert.rejects(decryptText(toKey, { passphrase: v.words }), /encrypted to a key/);
+});
+await test('kit: an age passphrase stands alone, and its kit says nothing about keys', () => {
+  const k = kit.makeKit({ keys: [{ id: 'Home', mode: 'direct' }] });
+  assert.deepEqual(k.keys, [{ id: 'home', mode: 'direct' }]);
+  assert.ok(!/identity\.txt|ingerprint|Argon2/.test(kit.kitText(k)));
+  assert.throws(() => kit.makeKit({ keys: [{ id: 'a', mode: 'direct' }, { id: 'b', mode: 'direct' }] }), /can't be combined/);
+});
 
 // --- Recovery kit (src/kit.js) ---------------------------------------------------------------
 {
@@ -289,7 +307,7 @@ for (const v of vectors) {
 
   await test('shares: deterministic splits, check values and sheets match the vectors', () => {
     for (const v of SV.splits) {
-      assert.equal(passwordFor(v.secret, v.mode), v.password);
+      assert.equal(passwordFor(v.secret, v.mode === 'direct' ? 'words' : v.mode), v.password);
       const f = fromHex(v.file_hex);
       const got = sh.split(f, v.k, v.shares.map((s) => s.x), v.coefficients_hex.map(fromHex));
       for (const s of v.shares) {

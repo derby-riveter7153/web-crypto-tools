@@ -15,15 +15,16 @@ formats themselves are specified in [`spec/`](spec/):
 
 ## 1. Principles
 
-1. **The key can be recovered with only a browser** and the secret or enough shares of it. The
+1. **The words or key can be recovered with only a browser** and enough shares, or the secret. The
    web pages, hosted on a public GitHub repository (section 5.1), combine shares, make the key
    and decrypt `.age` files, with nothing installed.
 2. **Everything else needs only stock tools.** Everything is in standard formats: age, tar,
    gfshare and `sha256sum` files. A backup archive opens with `tar`, `age` and `shasum`, by the
-   commands printed on the kit. The one custom step, turning the secret into the key, is
+   commands printed on the kit. With a passphrase, that is all. With a derived key there is one
+   custom step, turning the secret into the key, which is
    specified in a page of text and has two independent implementations (browser and Python).
-3. **Nothing secret is stored.** age encrypts to a public key, which is all the tools keep.
-   The passphrase is typed when something must be decrypted (verifying a new backup, or a
+3. **Nothing secret is stored.** The tools keep a public key, or for a passphrase a check value
+   (a salted scrypt value, in an age file). The secret is typed when something must be decrypted (verifying a new backup, or a
    restore), used in memory, and discarded.
 4. **Disaster recovery, not version control.** The goal is the latest state of a folder
    after a loss: a base, plus one delta with everything changed since. No history of
@@ -61,8 +62,9 @@ files ──(3) tar → age(N keys) → wrapper ──▶ Google Drive (base, de
 
 ### Backing up (Python, on the Mac)
 
-1. `wct source add ~/Pictures/Export --label photos`: set up the folder's keys (for a
-   passphrase key: identifier and passphrase twice; only the public key is stored), its
+1. `wct passphrase add home --generate`, once: words to write down, checked by typing them back.
+   Then `wct source add ~/Pictures/Export --label photos --passphrase home`: what to encrypt with
+   (or `--id` for derived keys, of which only the public key is stored), its
    Google Drive location (an rclone remote) and its excludes.
 2. `wct backup --base -s photos`: a base archive of everything. It's written locally,
    read back, decrypted and checked against its manifest, uploaded with rclone, checked in
@@ -76,11 +78,11 @@ files ──(3) tar → age(N keys) → wrapper ──▶ Google Drive (base, de
 
 1. Gather the secret: from memory or paper, or combine k share sheets (web or Python, or by
    hand with `xxd -r -p` and `gfcombine`).
-2. Derive the key: web page or `wct keys check`. The fingerprint is compared with the one in the archive's public metadata and on paper.
+2. For a passphrase, there is no step 2. For a key, derive it: web page or `wct key`. The fingerprint is compared with the one in the archive's public metadata and on paper.
 3. Download the base and the newest delta from Google Drive (browser or `wct download`). A
    delta's name starts with its base's name, so a listing groups them.
 4. Restore them into an empty folder: `wct restore`, or stock tools
-   (`tar -xOf X.backup.tar payload.tar.age | age -d -i identity.txt | tar -x`, base first,
+   (`tar -xOf X.backup.tar payload.tar.age | age -d -i identity.txt | tar -x`, without `-i identity.txt` for a passphrase; base first,
    then `sha256sum -c SHA256SUMS`). The identifier to derive the key with is in each file's
    public `ARCHIVE-INFO.json`.
 
@@ -89,12 +91,13 @@ files ──(3) tar → age(N keys) → wrapper ──▶ Google Drive (base, de
 Made by `create.html` along with the key, or as text by `wct kit`. It holds **no secret** and no
 public key. It says:
 
-- the identifier and **key fingerprint**, large: what a recovery checks the typed secret against;
-- which kind of secret it is (BIP-39 words or passphrase);
+- for a derived key, the identifier and **key fingerprint**, large: what a recovery checks the
+  typed secret against; for a passphrase, its name;
+- which kind of secret it is (age passphrase, or the BIP-39 words or passphrase a key is made from);
 - where the encrypted files are, and any notes;
 - for shares: k of n, the set ID, a table of who holds which share, and the check that every
   combination recovers the secret;
-- how to recover: get the key, open the files, and the key derivation from
+- how to recover: get the key, open the files, and for a derived key how it is made, from
   [spec/key.md](spec/key.md) in brief, with the SHA-256 of the frozen copy's `SHA256SUMS`.
 
 If the secret is split, each share holder gets a packet with their share and the same page on how
@@ -119,6 +122,8 @@ backups. They are small, and they make the backups self-describing.
 | K9 | Key scheme v1 is **frozen** (2026-12-16): both input modes and the fingerprint, with the vectors in `vectors/key.json` (tested by SHA-256). Any change is a new scheme version with a new domain string | A change would make existing backups unrecoverable with the new tools. |
 | K10 | Domain string `web-crypto-tools age-pq v1 argon2id m=262144 t=3 p=1`, the same for both input modes | Renamed from a draft that said `bip39`, before any real key existed. |
 | K11 | Passphrases: at least 20 characters (code points); a warning about made-up passphrases, no strength meter | Length is checkable; strength meters mislead. |
+| K12 | **Or a passphrase instead of keys** (2026-12-25): canonical BIP-39 words (≥ 8) that age encrypts with directly, stored in wct under a name with a check value (an age file encrypted with the words; archive.md section 5.6). The default for new sources and on the web page; derived keys stay as the option | The simplest recovery: `age -d` and the words, with no identifier and no scheme of our own. Costs: one passphrase per file and no other key beside it, and the words are needed to encrypt. A typed check value because a typo while encrypting would lock files with unknown words; the web page asks for them twice. |
+| K13 | The check value is age's own format, not a hash of ours; made-up passphrases aren't accepted for direct use | A guess costs the same as against a backup, and anyone can test it with `age -d`. scrypt is only as good as the words are random. |
 | S1 | Secret sharing **gfshare-compatible** (GF(2⁸)/0x11d), not SLIP-39 | Requirement: shares usable with stock `gfsplit` / `gfcombine`. Cost: gfshare has no integrity checks, so share sheets add them outside the share bytes. |
 | S2 | Shares protect the **secret** (words or passphrase), not the derived key | The secret is the master for every identifier. |
 | S3 | Secret file padded with spaces to a multiple of 64 bytes, then a line feed | Shares don't reveal a passphrase's length; `gfcombine` output stays a usable text file. |
@@ -172,14 +177,14 @@ backups. They are small, and they make the backups self-describing.
 All pages follow W1: one HTML file each, no network, offline-capable.
 
 - **`index.html`**: leads to the other three, and says how it works.
-- **`create.html`**: generate or type the secret, with an identifier → the key and its
-  fingerprint; retype the written copy; then the recovery kit, split into shares or not, printed
+- **`create.html`**: generate or type words, with a name; or a secret with an identifier → the key
+  and its fingerprint; retype the written copy; then the recovery kit, split into shares or not, printed
   as packets. Remaking the kit after a correction keeps the same shares; another k or n makes a
   new set, and the page says to destroy the old one. Leaving with unprinted shares asks first.
-- **`crypt.html`**: encrypt and decrypt files (several at once) and text, with the key from
-  words, a passphrase or a private key.
-- **`recover.html`**: share sheets (typed, pasted or as files, counted as they come), or the
-  secret itself → the key, checked against the fingerprint; then how to open the files.
+- **`crypt.html`**: encrypt and decrypt files (several at once) and text, with words alone (typed
+  twice to encrypt), or a key from words, a passphrase or a private key.
+- **`recover.html`**: share sheets (typed, pasted or as files, counted as they come) → the
+  words, or the key, checked against the fingerprint; or a secret → its key; then how to open the files.
   Shares made by `gfsplit` are supported.
 
 A secret or key is never passed from page to page: it would have to go through storage or the

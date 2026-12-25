@@ -209,6 +209,63 @@
     }
    ],
    "check_report": "Recovery check: set 3a9f-ec28, any 2 of 3\n\nShares combined from the finished sheets and compared with the secret:\n\n007,008: Recovered OK\n007,009: Recovered OK\n008,009: Recovered OK\n\nAll 3 combinations recover the secret.\nThere is no secret and no share data on this page.\n"
+  },
+  {
+   "name": "direct-3of5",
+   "mode": "direct",
+   "secret": "abandon ability able about above absent absorb abstract",
+   "password": "abandon ability able about above absent absorb abstract",
+   "k": 3,
+   "n": 5,
+   "set": "eb89-a265",
+   "label": "family backup 2026",
+   "identifiers": [
+    "home"
+   ],
+   "fingerprint": null,
+   "file_hex": "6162616e646f6e206162696c6974792061626c652061626f75742061626f766520616273656e74206162736f726220616273747261637420202020202020200a",
+   "coefficients_hex": [
+    "a78f11fe8241d3b8bc4813273d2d3796f683544625fc5179c93510407b6181ceb1360ca059e7ced0429bf1850ec6a427b38c5c44e3809fc2129d49390c96e63f",
+    "c59241d1a1f5988691acfdfba9f08ede9550039ae2f3dec1e4b264fdbc837bc9c9c5eefbaa9b33c2dbd6193ac6442ca55e88523ee92e039fee9118821e9d200a"
+   ],
+   "shares": [
+    {
+     "x": 5,
+     "hex": "69ac110fb7293b4c63a9a0274ba6146b58ee46e9f532d5a2bdc81aaa5bcc5171aa86f6999dec81e9dc98f5797eebf8fdf0155ec2f62d9e57d287d5b7ff6c6363",
+     "check": "9b74-5263",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.005 ---\nShare 005 · any 3 of 5\nSet:              eb89-a265\nLabel:            family backup 2026\nSecret:           age passphrase\nIdentifier:       home\nData:\n  69ac 110f b729 3b4c 63a9 a027 4ba6 146b\n  58ee 46e9 f532 d5a2 bdc8 1aaa 5bcc 5171\n  aa86 f699 9dec 81e9 dc98 f579 7eeb f8fd\n  f015 5ec2 f62d 9e57 d287 d5b7 ff6c 6363\nCheck:            9b74-5263\n--- END GFSHARE SHARE words.txt.005 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.005.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.005\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 9b745263 (the Check line,\n   without the dash):\n     (printf '\\005'; cat words.txt.005) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 2 more sheets, any 3 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. The words open the files as they are. For a file ending .age, run\n     age -d -o FILE FILE.age\n   and type them when it asks: lowercase, in full, one space between.\n   The recovery kit says how to open backup archives. The web page\n   takes these sheets, and gives the words:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n\ngfcombine checks nothing itself: step 2 is the check.\n"
+    },
+    {
+     "x": 60,
+     "hex": "87546546ecc6aec56cb7316622656be7b61c8b970930c12fc4ebb62170a19d1b983768a6fd215e52bc41f0aba6382a796b1106be8e38fa94b8c23876d94ad8d0",
+     "check": "ea17-04d3",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.060 ---\nShare 060 · any 3 of 5\nSet:              eb89-a265\nLabel:            family backup 2026\nSecret:           age passphrase\nIdentifier:       home\nData:\n  8754 6546 ecc6 aec5 6cb7 3166 2265 6be7\n  b61c 8b97 0930 c12f c4eb b621 70a1 9d1b\n  9837 68a6 fd21 5e52 bc41 f0ab a638 2a79\n  6b11 06be 8e38 fa94 b8c2 3876 d94a d8d0\nCheck:            ea17-04d3\n--- END GFSHARE SHARE words.txt.060 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.060.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.060\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print ea1704d3 (the Check line,\n   without the dash):\n     (printf '\\074'; cat words.txt.060) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 2 more sheets, any 3 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. The words open the files as they are. For a file ending .age, run\n     age -d -o FILE FILE.age\n   and type them when it asks: lowercase, in full, one space between.\n   The recovery kit says how to open backup archives. The web page\n   takes these sheets, and gives the words:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n\ngfcombine checks nothing itself: step 2 is the check.\n"
+    },
+    {
+     "x": 119,
+     "hex": "d8b6dfb12b4ad5e8877beccc608a927b847acc31e18ce832a41205d258aa0ce18a89128ea9bfff181ef1673eae611e257f7f7e2329a55bffc3f77a64c1ee6336",
+     "check": "9cde-0d1f",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.119 ---\nShare 119 · any 3 of 5\nSet:              eb89-a265\nLabel:            family backup 2026\nSecret:           age passphrase\nIdentifier:       home\nData:\n  d8b6 dfb1 2b4a d5e8 877b eccc 608a 927b\n  847a cc31 e18c e832 a412 05d2 58aa 0ce1\n  8a89 128e a9bf ff18 1ef1 673e ae61 1e25\n  7f7f 7e23 29a5 5bff c3f7 7a64 c1ee 6336\nCheck:            9cde-0d1f\n--- END GFSHARE SHARE words.txt.119 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.119.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.119\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 9cde0d1f (the Check line,\n   without the dash):\n     (printf '\\167'; cat words.txt.119) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 2 more sheets, any 3 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. The words open the files as they are. For a file ending .age, run\n     age -d -o FILE FILE.age\n   and type them when it asks: lowercase, in full, one space between.\n   The recovery kit says how to open backup archives. The web page\n   takes these sheets, and gives the words:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n\ngfcombine checks nothing itself: step 2 is the check.\n"
+    },
+    {
+     "x": 201,
+     "hex": "b94f2f06367cd51fa2bc45328093e9105d55ef5be7af47279aae7437eb1af490b21cb8081b7e1d63d712e865a1ec9bc7a8b27fa74ae0e7a47c3256f0c9b8eef2",
+     "check": "b719-5171",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.201 ---\nShare 201 · any 3 of 5\nSet:              eb89-a265\nLabel:            family backup 2026\nSecret:           age passphrase\nIdentifier:       home\nData:\n  b94f 2f06 367c d51f a2bc 4532 8093 e910\n  5d55 ef5b e7af 4727 9aae 7437 eb1a f490\n  b21c b808 1b7e 1d63 d712 e865 a1ec 9bc7\n  a8b2 7fa7 4ae0 e7a4 7c32 56f0 c9b8 eef2\nCheck:            b719-5171\n--- END GFSHARE SHARE words.txt.201 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.201.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.201\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print b7195171 (the Check line,\n   without the dash):\n     (printf '\\311'; cat words.txt.201) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 2 more sheets, any 3 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. The words open the files as they are. For a file ending .age, run\n     age -d -o FILE FILE.age\n   and type them when it asks: lowercase, in full, one space between.\n   The recovery kit says how to open backup archives. The web page\n   takes these sheets, and gives the words:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n\ngfcombine checks nothing itself: step 2 is the check.\n"
+    },
+    {
+     "x": 254,
+     "hex": "1b6a455e71a9a038a3a52f685b41abac3b6ba1e8fb5abdeb87008312c1aadc65df5cb25577aae595b227cd9b39067aaabd620d40648b96d836aad18ff1f60a14",
+     "check": "654e-3c12",
+     "sheet": "--- BEGIN GFSHARE SHARE words.txt.254 ---\nShare 254 · any 3 of 5\nSet:              eb89-a265\nLabel:            family backup 2026\nSecret:           age passphrase\nIdentifier:       home\nData:\n  1b6a 455e 71a9 a038 a3a5 2f68 5b41 abac\n  3b6b a1e8 fb5a bdeb 8700 8312 c1aa dc65\n  df5c b255 77aa e595 b227 cd9b 3906 7aaa\n  bd62 0d40 648b 96d8 36aa d18f f1f6 0a14\nCheck:            654e-3c12\n--- END GFSHARE SHARE words.txt.254 ---\n",
+     "note": "Recovering with gfshare instead of the web page\n(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come\nwith macOS)\n\nEach sheet becomes the gfshare file named on its BEGIN line; for\nthis sheet, words.txt.254.\n\n1. Type in this sheet. In Terminal, in a new empty folder, run\n     xxd -r -p > words.txt.254\n   then type the Data lines (spaces and line breaks don't matter),\n   press Return, then Ctrl-D.\n2. Check the typing. This must print 654e3c12 (the Check line,\n   without the dash):\n     (printf '\\376'; cat words.txt.254) | shasum -a 256 | cut -c1-8\n   If it doesn't, go back to step 1.\n3. Do steps 1 and 2 for 2 more sheets, any 3 in all, in the\n   same folder, using the commands printed on each. Then run\n     gfcombine -o words.txt words.txt.*\n4. The first line of words.txt is the secret (the BIP-39 words); the\n   spaces after it are padding.\n5. The words open the files as they are. For a file ending .age, run\n     age -d -o FILE FILE.age\n   and type them when it asks: lowercase, in full, one space between.\n   The recovery kit says how to open backup archives. The web page\n   takes these sheets, and gives the words:\n   derby-riveter7153.github.io/web-crypto-tools/recover.html\n\ngfcombine checks nothing itself: step 2 is the check.\n"
+    }
+   ],
+   "check_report": "Recovery check: set eb89-a265, any 3 of 5\nLabel: family backup 2026\n\nShares combined from the finished sheets and compared with the secret:\n\n005,060,119: Recovered OK\n005,060,201: Recovered OK\n005,060,254: Recovered OK\n005,119,201: Recovered OK\n005,119,254: Recovered OK\n005,201,254: Recovered OK\n060,119,201: Recovered OK\n060,119,254: Recovered OK\n060,201,254: Recovered OK\n119,201,254: Recovered OK\n\nAll 10 combinations recover the secret.\nThere is no secret and no share data on this page.\n"
   }
  ],
  "gfsplit": [
@@ -313,6 +370,20 @@
     "--- BEGIN GFSHARE SHARE words.txt.255 ---\nShare 255 · any 2 of 2\nSet:              b493-3cc0\nSecret:           BIP-39 words\nData:\n  2ee8 859e e985 a919 8ba9 1cd3 60a2 79a9\n  4f65 cacc 6a08 9ccb a026 4077 d969 0869\n  094b c946 46f3 b0d7 c6ff acb1 61b4 cbfb\n  185a 2222 9ec1 ed63 7bab 5bd3 8c1d e48f\nCheck:            59d5-0a10\n--- END GFSHARE SHARE words.txt.255 ---\n"
    ],
    "secret": "abandon ability able about above absent absorb abstract"
+  },
+  {
+   "name": "age passphrase",
+   "sheets": [
+    "--- BEGIN GFSHARE SHARE words.txt.060 ---\nShare 060 · any 3 of 5\nSet:              eb89-a265\nLabel:            family backup 2026\nSecret:           age passphrase\nIdentifier:       home\nData:\n  8754 6546 ecc6 aec5 6cb7 3166 2265 6be7\n  b61c 8b97 0930 c12f c4eb b621 70a1 9d1b\n  9837 68a6 fd21 5e52 bc41 f0ab a638 2a79\n  6b11 06be 8e38 fa94 b8c2 3876 d94a d8d0\nCheck:            ea17-04d3\n--- END GFSHARE SHARE words.txt.060 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.119 ---\nShare 119 · any 3 of 5\nSet:              eb89-a265\nLabel:            family backup 2026\nSecret:           age passphrase\nIdentifier:       home\nData:\n  d8b6 dfb1 2b4a d5e8 877b eccc 608a 927b\n  847a cc31 e18c e832 a412 05d2 58aa 0ce1\n  8a89 128e a9bf ff18 1ef1 673e ae61 1e25\n  7f7f 7e23 29a5 5bff c3f7 7a64 c1ee 6336\nCheck:            9cde-0d1f\n--- END GFSHARE SHARE words.txt.119 ---\n",
+    "--- BEGIN GFSHARE SHARE words.txt.201 ---\nShare 201 · any 3 of 5\nSet:              eb89-a265\nLabel:            family backup 2026\nSecret:           age passphrase\nIdentifier:       home\nData:\n  b94f 2f06 367c d51f a2bc 4532 8093 e910\n  5d55 ef5b e7af 4727 9aae 7437 eb1a f490\n  b21c b808 1b7e 1d63 d712 e865 a1ec 9bc7\n  a8b2 7fa7 4ae0 e7a4 7c32 56f0 c9b8 eef2\nCheck:            b719-5171\n--- END GFSHARE SHARE words.txt.201 ---\n"
+   ],
+   "secret": "abandon ability able about above absent absorb abstract",
+   "used": [
+    60,
+    119,
+    201
+   ]
   },
   {
    "name": "too few",

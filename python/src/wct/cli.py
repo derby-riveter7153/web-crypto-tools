@@ -8,7 +8,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from . import __version__, agecli, cli_archive, install, keyspec, passwords, prompt, shares
+from . import __version__, agecli, cli_archive, install, keyspec, passphrase, passwords, prompt, shares
 
 
 def _err(msg: str) -> None:
@@ -103,7 +103,13 @@ class _Keys:
 
 
 def cmd_split(args: argparse.Namespace) -> int:
-    mode = "passphrase" if args.passphrase else "words"
+    mode = "direct" if args.name else "passphrase" if args.passphrase else "words"
+    if args.name and (args.id or args.passphrase):
+        _err("--name is for a stored passphrase: leave out --id and --passphrase")
+        return 2
+    name = passphrase.canonical_name(args.name) if args.name else None
+    if name:
+        passphrase.ident(name)  # it must be stored: say so before asking
     k, n = args.threshold, args.shares
     if not 2 <= k <= n <= 255:
         _err("need 2 ≤ threshold (-k) ≤ shares (-n) ≤ 255")
@@ -116,22 +122,25 @@ def cmd_split(args: argparse.Namespace) -> int:
         keyspec.canonical_identifier(i)  # refuse a non-ASCII identifier before the prompts
     label = "Passphrase: " if mode == "passphrase" else "BIP-39 words: "
     try:
-        secret = prompt.read_secret_twice(label)
-        keyspec.password_for(secret, mode)
+        if name:
+            secret = cli_archive.ask_words(name, lambda words: passphrase.check(name, words)).words
+        else:
+            secret = prompt.read_secret_twice(label)
+            keyspec.password_for(secret, mode)
     except (ValueError, EOFError) as e:
         _err(str(e))
         return 2
     fp = None
     if args.id:
         fp = _Keys().fingerprint(secret, mode, args.id[0])
-    else:
+    elif not name:
         print("note: without --id the sheets carry no key fingerprint, so combining can't "
               "check the result end to end", file=sys.stderr)
     xs = list(range(1, n + 1)) if args.sequential else None
     try:
         ss = shares.make_set(secret, mode, k, n, xs=xs, label=args.label or "",
-                             identifiers=[keyspec.canonical_identifier(i) for i in args.id or []],
-                             fingerprint=fp)
+                             identifiers=[name] if name else
+                             [keyspec.canonical_identifier(i) for i in args.id or []], fingerprint=fp)
     except shares.ShareError as e:
         _err(str(e))
         return 1
@@ -190,6 +199,16 @@ def cmd_combine(args: argparse.Namespace) -> int:
           + (f" (any {r.threshold} of the set)" if r.threshold else ""), file=sys.stderr)
     for note in r.notes:
         print(f"note: {note}", file=sys.stderr)
+    if r.mode == "direct":  # the words open files as they are: there is no key
+        if args.identity or args.id:
+            _err("these shares are of an age passphrase, not of a key: use --show for the words")
+            return 2
+        if args.show:
+            print(r.secret)
+        else:
+            print(f"The words{f' for {r.identifiers[0]!r}' if r.identifiers else ''} check out. Add --show to print "
+                  "them; type them when age or wct asks.", file=sys.stderr)
+        return 0
     ident = args.id or (r.identifiers[0] if r.identifiers else None)
     if args.identity and not ident:
         _err("--identity needs an identifier: none on the shares, so give --id")
@@ -215,7 +234,7 @@ def cmd_combine(args: argparse.Namespace) -> int:
 # The commands in `wct --help`, by topic, in this order. Their one-line descriptions are
 # the help= given to each command below.
 TOPICS = (
-    ("Keys", ("generate", "key", "keys")),
+    ("Keys", ("generate", "passphrase", "key", "keys")),
     ("Shares", ("split", "combine")),
     ("Backups", ("source", "backup", "upload", "history", "check", "passwords")),
     ("Recovery", ("kit", "download", "verify", "restore")),
@@ -277,6 +296,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--id", action="append", metavar="ID",
                     help="an identifier used with this secret (repeatable); the first one's key "
                          "fingerprint goes on the sheets")
+    sp.add_argument("--name", metavar="NAME",
+                    help="split a stored passphrase (wct passphrase add), checking the words first")
     sp.add_argument("--label", help="free text printed on every sheet")
     sp.add_argument("--sequential", action="store_true",
                     help="number shares 1..n instead of at random")

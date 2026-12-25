@@ -17,9 +17,9 @@ import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Callable, Iterator
+from typing import Callable, Iterator, List, Union
 
-from . import agecli, manifest
+from . import agecli, manifest, passphrase
 
 FORMAT = "web-crypto-tools backup"
 PAYLOAD_FORMAT = "web-crypto-tools backup payload"
@@ -85,24 +85,36 @@ def readme(info: dict) -> bytes:
         named = f"{stem}-base.backup.tar, " if stem else ""
         base = f"\nIt is a delta: restore its base ({named}id {info['base']}) first, then this.\n"
 
-    return f"""This is an encrypted backup archive: {info['name']}
-{base}
-payload.tar.age     the backed-up files: a tar archive, encrypted with age
-ARCHIVE-INFO.json   public details: which keys open it, and the payload's SHA-256
+    name = passphrase_name(info)
+    if name is not None:
+        how, opt, tail = f"""It is encrypted with a passphrase: BIP-39 words, which its owner calls "{name}" (the name is
+only a reminder). They are on paper somewhere, or split into share sheets; the recovery page
+combines those:
+  {PAGE}recover.html
+  {FROZEN_PAGE}recover.html   (the same page, frozen at release 1)
 
-To restore, first get the private key, identity.txt. It is made from a secret (words or a
+With age 1.3 or later (https://age-encryption.org), in a new, empty folder:""", "", """age asks for the words. Type them in lowercase, each in full, with one space between them.
+The wct command-line tool does all of this too: wct restore."""
+    else:
+        how, opt, tail = f"""To restore, first get the private key, identity.txt. It is made from a secret (words or a
 passphrase, or share sheets of it) and an identifier, by the recovery page:
   {PAGE}recover.html
   {FROZEN_PAGE}recover.html   (the same page, frozen at release 1)
 
-Then, with age 1.3 or later (https://age-encryption.org), in a new, empty folder:
+Then, with age 1.3 or later (https://age-encryption.org), in a new, empty folder:""", " -i identity.txt", f"""The wct command-line tool does all of this too: wct restore. How the key is made is written
+down in spec/key.md. Keys for this archive:
+{keys}"""
+    return f"""This is an encrypted backup archive: {info['name']}
+{base}
+payload.tar.age     the backed-up files: a tar archive, encrypted with age
+ARCHIVE-INFO.json   public details: what opens it, and the payload's SHA-256
 
-  tar -xOf {info['name']}.backup.tar payload.tar.age | age -d -i identity.txt | tar -x
+{how}
+
+  tar -xOf {info['name']}.backup.tar payload.tar.age | age -d{opt} | tar -x
   shasum -a 256 -c SHA256SUMS        (Linux: sha256sum -c SHA256SUMS)
 
-The wct command-line tool does all of this too: wct restore. How the key is made is written
-down in spec/key.md. Keys for this archive:
-{keys}
+{tail}
 
 Restoring a delta with stock tools: extract the base first, then the delta, into the same
 folder. The delta's MANIFEST.jsonl lists exactly which files belong.
@@ -203,18 +215,25 @@ class PayloadWriter:
         self.tar.close()
 
 
-def _age_encrypt(recipients: list[str], produce: Callable[[object], None], out, chunk=CHUNK):
+Recipients = Union[List[str], agecli.Passphrase]  # public keys, or one passphrase: age mixes neither
+
+
+def _age_encrypt(to: Recipients, produce: Callable[[object], None], out, chunk=CHUNK):
     """Runs produce(stdin_of_age) in a thread; copies age's output to `out`.
     Returns (size, sha256) of the ciphertext."""
     age = agecli.age()
     agecli.check_version(age)
-    args = [age, "-e"]
-    for r in recipients:
-        if not r.startswith("age1pq1"):
-            raise ArchiveError(f"not a post-quantum recipient: {r[:16]}…")
-        args += ["-r", r]
-    proc = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE)
+    pipes = dict(stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if isinstance(to, agecli.Passphrase):
+        with agecli.secret_args(to) as (args, opts):
+            proc = subprocess.Popen([age, "-e", *args], **pipes, **opts)
+    else:
+        args = [age, "-e"]
+        for r in to:
+            if not r.startswith("age1pq1"):
+                raise ArchiveError(f"not a post-quantum recipient: {r[:16]}…")
+            args += ["-r", r]
+        proc = subprocess.Popen(args, **pipes)
     failure: list[BaseException] = []
 
     def feed():
@@ -245,7 +264,7 @@ def _age_encrypt(recipients: list[str], produce: Callable[[object], None], out, 
     return size, sha.hexdigest()
 
 
-def write_wrapper(dest: str, info: dict, recipients: list[str],
+def write_wrapper(dest: str, info: dict, recipients: Recipients,
                   produce: Callable[[object], None]) -> dict:
     """Write a wrapper file; produce(stream) writes the payload tar. Returns ARCHIVE-INFO."""
     mtime = int(info_time(info["created"]))
@@ -326,19 +345,14 @@ class Decryption:
 
 
 @contextmanager
-def decrypt_payload(w: Wrapper, identity: str) -> Iterator[tuple[tarfile.TarFile, Decryption]]:
-    """Stream-decrypt the payload. The identity reaches age through a pipe (/dev/fd/N).
+def decrypt_payload(w: Wrapper, identity: agecli.Secret) -> Iterator[tuple[tarfile.TarFile, Decryption]]:
+    """Stream-decrypt the payload. The identity or the words reach age through a pipe.
     The payload's SHA-256 is computed as it is read; check result.payload_ok afterwards."""
     age = agecli.age()
     agecli.check_version(age)
-    r, wfd = os.pipe()
-    try:
-        proc = subprocess.Popen([age, "-d", "-i", f"/dev/fd/{r}"], stdin=subprocess.PIPE,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(r,))
-    finally:
-        os.close(r)
-    os.write(wfd, identity.encode("ascii") + b"\n")
-    os.close(wfd)
+    with agecli.secret_args(identity) as (args, opts):
+        proc = subprocess.Popen([age, "-d", *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, **opts)
     result = Decryption()
     failure: list[BaseException] = []
 
@@ -415,7 +429,24 @@ def _failure(w: Wrapper, proc, fallback: str, err: str | None = None) -> str:
     first = err.splitlines()[0] if err else ""
     if "no identity matched" in err:
         return "this key doesn't open the archive (age: no identity matched any of the recipients)"
+    if agecli.wrong_passphrase(err):
+        return "these words don't open the archive"
     return f"{fallback.split(':')[0]}: {first or fallback}"
+
+
+def opens(w: Wrapper, words: agecli.Passphrase) -> bool:
+    """Whether the words open the payload, from its first bytes."""
+    with open(w.path, "rb") as f:
+        f.seek(w.payload_offset)
+        return agecli.opens(f.read(min(w.payload_size, 1024)), words)
+
+
+def passphrase_name(info: dict) -> str | None:
+    """The name of the passphrase that opens this archive, or None if keys do."""
+    for k in info.get("keys", []):
+        if k.get("scheme") == passphrase.SCHEME:
+            return k.get("identifier", "")
+    return None
 
 
 # Events from reading a payload tar, in archive order.

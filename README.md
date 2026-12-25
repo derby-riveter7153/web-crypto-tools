@@ -7,14 +7,19 @@ The web pages in `docs/` do three things:
 
 | Page | For |
 | --- | --- |
-| **Create a key** (`create.html`) | Once, at the start: make an [age](https://age-encryption.org) post-quantum key from random words and an identifier, check what you wrote down, and print the **recovery kit**, with the words split into shares if you like |
+| **Create a key** (`create.html`) | Once, at the start: get random words, check what you wrote down, and print the **recovery kit**, with the words split into shares if you like. The words encrypt files directly, or make an [age](https://age-encryption.org) post-quantum key |
 | **Encrypt or decrypt** (`crypt.html`) | Files, one or several at a time, or text |
-| **Recover** (`recover.html`) | From share sheets, or the words, back to the key |
+| **Recover** (`recover.html`) | From share sheets back to the words or key |
 
 They run entirely in the browser: libraries are vendored into each file, and a
 Content-Security-Policy blocks all network access. They work saved to disk and opened from
 there, or from GitHub Pages, where they also install for offline use, including as an iPhone
 home-screen app.
+
+**Words or a key?** Random words used directly are the default, and the simplest to recover: any
+age tool opens the files with them. A key made from words and an identifier has a public half, so
+files can be encrypted without the secret, to several keys, or by other people; recovering takes
+one more step.
 
 How a key is made is fully specified in [spec/key.md](spec/key.md), with reference vectors in
 `vectors/key.json` that any other implementation must reproduce, and a guide to porting it.
@@ -29,11 +34,12 @@ Open `docs/index.html`.
 
 ### Create a key
 
-1. **Secret and identifier.** Press **Generate** for random BIP-39 words (8 by default, 88 bits;
-   12, 16 or 24 for more) and write them on paper. Or choose **Passphrase**: at least 20
+1. **The secret.** Choose random words, or a key made from words or from a passphrase. Press **Generate** for random BIP-39 words (8 by default, 88 bits;
+   12, 16 or 24 for more) and write them on paper. For a key, a passphrase can be used instead: at least 20
    characters, where case, accents and punctuation matter. Generated words are safer than a
-   passphrase you made up. Type an identifier, such as your email address, and press **Create
-   the key**. It takes a second or more (Argon2id with 256 MiB). The **key fingerprint**
+   passphrase you made up. Words used directly only need a name,
+   such as “home”, to tell you later which words they are: press **Use these words**. For a key, type
+   an identifier, such as your email address, and press **Create the key**. It takes a second or more (Argon2id with 256 MiB). The **key fingerprint**
    (`wcnt-6rra`), the public key's last 8 characters, confirms later that you have the same key.
    The public and private keys are there if you open **Public and private key**.
 2. **Check what you wrote down** by typing it again from the paper.
@@ -49,13 +55,15 @@ the old one keeps working. Without shares, the kit is two pages with no secret o
 page insists on checking your written copy first.
 
 The shares are compatible with gfshare's `gfsplit` / `gfcombine`. Each sheet adds a check value
-and the key fingerprint, so typos and wrong shares are caught, and prints the exact `xxd` /
+and, for a key, its fingerprint, so typos and wrong shares are caught, and prints the exact `xxd` /
 `shasum` / `gfcombine` commands to recover with stock tools ([spec/shares.md](spec/shares.md)).
 
 ### Encrypt or decrypt
 
-Give your key as words, a passphrase or a private key (`AGE-SECRET-KEY-PQ-1…`), then choose
-files or paste text. To encrypt to other people, add their `age1pq1…` public keys; to encrypt
+Give your words, or your key as words or a passphrase with its identifier, or a private key
+(`AGE-SECRET-KEY-PQ-1…`); to encrypt with words alone, type them twice. Then choose
+files or paste text. To encrypt to other people, add their `age1pq1…` public keys
+(age can't combine those with words alone); to encrypt
 only to them, you need no key of your own. Several files at once are done one after another,
 and one that fails doesn't stop the rest. Files come out in age's binary format (`name.age`),
 text ASCII-armored. Only post-quantum public keys are accepted: age itself lets you mix in classic
@@ -64,7 +72,7 @@ text ASCII-armored. Only post-quantum public keys are accepted: age itself lets 
 ### Recover
 
 Type or paste the share sheets (or choose their files): the page counts them, and says which
-one has a typo. Or type the words or passphrase and the identifier. It gives the key, checked
+one has a typo. For words used directly, it shows the words. For a key, or if you type the words or passphrase and the identifier, it gives the key, checked
 against the fingerprint on the sheets, to copy into **Encrypt or decrypt** or to save as
 `identity.txt` for the `age` tool. The page and the kit both give the commands to open a
 `.backup.tar` archive made by `wct`; the pages don't restore those themselves. Practise it:

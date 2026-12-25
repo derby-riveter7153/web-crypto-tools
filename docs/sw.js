@@ -2,7 +2,7 @@
 // build.mjs fills in VERSION (a hash of every file it lists) and FILES.
 // A new deployment changes VERSION, so the browser installs this worker again,
 // caches the new files, and deletes the old cache.
-const VERSION = 'a5622ee5aa93fda9';
+const VERSION = '276b99d7aa464421';
 const FILES = ["./","index.html","create.html","crypt.html","recover.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","opfs-worker.js"];
 // One cache per copy of the pages: the main pages and each frozen copy (docs/vN/) have their
 // own worker, and each deletes only its own old caches.

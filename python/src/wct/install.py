@@ -68,7 +68,7 @@ class Tool:
 
 
 AGE = Tool(
-    name="age", version="v1.4.0", archive="tar.gz", binaries=("age", "age-keygen"),
+    name="age", version="v1.4.0", archive="tar.gz", binaries=("age", "age-keygen", "age-plugin-batchpass"),
     version_args=("--version",),
     sha256={
         "darwin-arm64": "4df1e454ac5385da12332df159e74c1c834cd59aac80dc084d0dcac3a9ce4876",

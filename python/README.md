@@ -1,7 +1,7 @@
 # wct — Python tools
 
-Command-line tools for the Mac (and Linux): age post-quantum keys from BIP-39 words or a
-passphrase, exactly as the web page derives them (`spec/key.md`, scheme v1). Shares (`spec/shares.md`),
+Command-line tools for the Mac (and Linux): backups encrypted with
+BIP-39 words directly, or to age post-quantum keys made from words or a passphrase, exactly as the web page derives them (`spec/key.md`, scheme v1). Shares (`spec/shares.md`),
 compatible with gfshare's `gfsplit` / `gfcombine`. Encrypted backup archives (`spec/archive.md`), uploaded to Google Drive with rclone.
 
 ## Setup
@@ -64,25 +64,32 @@ run on 3.9 and 3.13. After changing dependencies: `uv lock`, then
 
 **Keys**
 
+A source is encrypted either with a stored **passphrase** (words used directly, the simplest to
+recover: `age -d` asks for them) or to one or more **keys** (derived from a secret and an
+identifier, or someone's public key: encrypting needs no secret, and there can be several).
+
 | | |
 |---|---|
+| `wct passphrase add NAME [--generate [8\|12\|16\|24]]` | store BIP-39 words under a name; only a check value is kept, never the words |
+| `wct passphrase list` / `check NAME` / `remove NAME` | the names stored; practise the words; forget them |
 | `wct generate [-n 8\|12\|16\|24]` | random BIP-39 words for a new key |
 | `wct key --id ID [--passphrase] [--confirm]` | derive the key; print identifier, public key, fingerprint |
 | `wct key --id ID --identity > key.txt` | write the private key as an age identity file (refused to a terminal) |
-| `wct keys check` | practise the passphrase against the source's key |
+| `wct keys check` | practise the words or passphrase a source uses |
 
 **Shares**
 
 | | |
 |---|---|
 | `wct split --out DIR [-k 3] [-n 5] [--id ID] [--label L]` | split the secret into share sheets (`share-NNN.txt`) and gfshare files; checks and lists every combination that recovers it (`recovery-check.txt`) |
+| `wct split --name NAME --out DIR` | the same for a stored passphrase, whose words are checked first |
 | `wct combine [FILE…] [--show] [--identity]` | recover from sheets (files, or pasted on standard input) or gfshare files |
 
 **Backups**
 
 | | |
 |---|---|
-| `wct source add PATH --label L --remote gdrive:backups/L --id ID` | a folder to back up, its keys (public only are stored), remote and excludes; also `source list / show / edit / remove` |
+| `wct source add PATH --label L --remote gdrive:backups/L [--passphrase NAME \| --id ID…]` | a folder to back up, the stored passphrase or the keys (public only are stored) to encrypt with, its remote and excludes; also `source list / show / edit / remove` |
 | `wct backup [--base] [--all] [-s L]` | make a delta (or a base), print the changes, verify, upload with rclone, check by SHA-256, delete the local copy |
 | `wct upload` / `history` / `check` | retry an upload; list archives; check them in the remote |
 | `wct passwords --out-dir DIR [-s L] [--recipient AGE1PQ1…] [--verify]` | export the Passwords app into a RAM disk, encrypt it to the keys, save `<date>_<user>_passwords.csv.age` in DIR, delete the RAM disk |
@@ -100,7 +107,7 @@ run on 3.9 and 3.13. After changing dependencies: `uv lock`, then
 
 | | |
 |---|---|
-| `wct install-age [--dir DIR] [--from TARBALL]` | install age and age-keygen |
+| `wct install-age [--dir DIR] [--from TARBALL]` | install age, age-keygen and age-plugin-batchpass |
 | `wct install-rclone [--dir DIR] [--from ZIP]` | install rclone |
 
 The secret is read without echo on a terminal, or as one line from standard input.
@@ -120,8 +127,9 @@ while you export into it (File > Export All Passwords…). It then renames the e
 `--recipient` keys: only public keys are needed, so no passphrase is asked), moves
 `2026-12-19_alice_passwords.csv.age` into `--out-dir`, and ejects the RAM disk. The RAM disk
 is ejected however the command ends, Ctrl-C included. `--verify` asks for the passphrase and
-checks that the result decrypts to the export before anything is deleted. To read it later:
-`age -d -i identity.txt FILE.age > passwords.csv`, or the web page's Encrypt or decrypt, and keep that
+checks that the result decrypts to the export before anything is deleted. If the source
+uses a passphrase, its words are asked for first, and the check is always made. To read it later:
+`age -d -i identity.txt FILE.age > passwords.csv` (with a passphrase, without `-i identity.txt`), or the web page's Encrypt or decrypt, and keep that
 copy somewhere just as temporary.
 
 ### Backing up to an external drive
@@ -129,7 +137,7 @@ copy somewhere just as temporary.
 `--remote` takes a folder path as well as an rclone remote:
 
 ```sh
-wct source add ~/Documents --label documents-usb --remote /Volumes/BackupDrive/wct/documents --id me@example.com
+wct source add ~/Documents --label documents-usb --remote /Volumes/BackupDrive/wct/documents --passphrase home
 ```
 
 The drive must be connected: `source add` creates the folder and marks it as this source's
@@ -145,12 +153,13 @@ Details: `spec/archive.md` section 5.5.
 ## Archives
 
 Needs [rclone](https://rclone.org) with a Google Drive remote (`wct install-rclone`, then
-`rclone config`). The catalog (settings, public keys, the archives made, the base's file list)
+`rclone config`). The catalog (settings, check values, public keys, the archives made, the base's file list)
 is kept in `~/Library/Application Support/wct/`, never in the folder backed up. Losing it only
 means the next backup is a base.
 
 ```sh
-wct source add ~/Pictures/export --label photos --remote gdrive:backups/photos --id alice@example.com
+wct passphrase add home --generate   # write the words down; it asks for them back
+wct source add ~/Pictures/export --label photos --remote gdrive:backups/photos --passphrase home
 wct backup --base        # first, and now and then: everything
 wct backup               # then: what changed since the base
 wct history              # superseded archives can be deleted in Drive
@@ -159,11 +168,13 @@ wct history              # superseded archives can be deleted in Drive
 ## age
 
 wct calls the official `age` and `age-keygen` (1.3 or later, for post-quantum keys). It looks
-in `$WCT_AGE` / `$WCT_AGE_KEYGEN`, then `~/.local/bin`, then `PATH`.
+in `$WCT_AGE` / `$WCT_AGE_KEYGEN`, then `~/.local/bin`, then `PATH`. For passphrases it also needs
+`age-plugin-batchpass`, from the same release, next to `age`: if an earlier `wct install-age`
+didn't install it, run that again.
 
 `wct install-age` downloads age v1.4.0 for this machine from age's GitHub releases. It checks
 the tarball's SHA-256 against a hash pinned in `src/wct/install.py` before opening it, and
-installs only `age` and `age-keygen`. The pinned hashes were checked against the age project's
+installs only `age`, `age-keygen` and `age-plugin-batchpass`. The pinned hashes were checked against the age project's
 Sigsum transparency-log proofs when they were pinned, not just against what GitHub served
 (see age's `SIGSUM.md`). With `--from`, a tarball downloaded earlier is installed, after the
 same check.
@@ -187,5 +198,6 @@ The tests check every vector in `vectors/key.json` (and that file's frozen SHA-2
 `tools/make_share_vectors.py` regenerates the share vectors (needs `GFSPLIT` and
 `GFCOMBINE`); it writes `vectors/shares.new.json`. `vectors/kit.json` is made by the web page's
 code (`node test/make-kit-vectors.mjs`), and `wct kit` must match it byte for byte.
-`tests/test_drill.py` runs the recovery drill end to end from the kit and share sheets alone
+`tests/test_drill.py` (derived key) and `tests/test_passphrase.py` (passphrase) run the recovery
+drill end to end from the kit and share sheets alone
 (needs age, rclone, `xxd`, `shasum` and `GFCOMBINE`).

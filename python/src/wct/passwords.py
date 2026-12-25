@@ -6,7 +6,8 @@ reaching a disk.
 2. Ask the user to export their passwords into it (Passwords: File > Export All Passwords).
 3. Rename the export <date>_<user>_passwords.csv.
 4. Encrypt it with age to the source's keys and/or --recipient public keys (no secret needed),
-   and optionally (--verify) decrypt it again with the passphrase and compare.
+   and optionally (--verify) decrypt it again and compare. For a source that uses a passphrase,
+   the words are asked for first, and the result is always checked.
 5. Move <date>_<user>_passwords.csv.age to --out-dir.
 6. Delete the scratch area, always: on success, on failure and on Ctrl-C.
 """
@@ -30,7 +31,7 @@ from pathlib import Path
 from typing import Iterator
 
 from . import agecli, catalog, keyspec, kit
-from .cli_archive import Fail, identity_for, info
+from .cli_archive import Fail, identity_for, info, secret_for
 
 RAM_MB = 64  # room for the export, its encrypted copy and the decrypted check
 
@@ -84,13 +85,17 @@ def out_name(user: str, when: datetime) -> str:
     return f"{when.strftime('%Y-%m-%d')}_{user}_passwords.csv"
 
 
-def recipients_for(a) -> list[str]:
+def recipients_for(a) -> list[str] | agecli.Passphrase:
     """The public keys to encrypt to: --recipient, and the source's keys (-s, or the only source
-    when no --recipient is given)."""
+    when no --recipient is given). For a source that uses a passphrase: its words, asked for."""
     extra = [kit.check_recipient(r) for r in a.recipient or []]
     keys = []
     if a.source or not extra:
         cfg = catalog.resolve(a.source).load()
+        if cfg.get("passphrase"):
+            if extra:
+                raise Fail("source {label} uses a passphrase, which age can't combine with --recipient".format(**cfg), 2)
+            return secret_for(cfg)
         keys = [k["public_key"] for k in cfg["keys"] if k.get("public_key")]
     keys += extra
     keys = list(dict.fromkeys(keys))
@@ -125,9 +130,15 @@ def wait_for_export(scratch: Path, ask=input) -> Path:
             info(f"{len(found)} .csv files in {scratch}: delete all but the export")
 
 
-def age_encrypt(src: Path, dest: Path, recipients: list[str]) -> None:
+def age_encrypt(src: Path, dest: Path, recipients: list[str] | agecli.Passphrase) -> None:
     age = agecli.age()
     agecli.check_version(age)
+    if isinstance(recipients, agecli.Passphrase):
+        with agecli.secret_args(recipients) as (opts, more), open(src, "rb") as f:
+            p = subprocess.run([age, "-e", *opts, "-o", str(dest)], stdin=f, capture_output=True, **more)
+        if p.returncode:
+            raise Fail(f"age failed: {p.stderr.decode(errors='replace').strip()}")
+        return
     args = [age, "-e", "-o", str(dest)]
     for r in recipients:
         args += ["-r", r]
@@ -137,17 +148,12 @@ def age_encrypt(src: Path, dest: Path, recipients: list[str]) -> None:
         raise Fail(f"age failed: {p.stderr.decode(errors='replace').strip()}")
 
 
-def age_decrypt_sha256(src: Path, identity: str) -> str:
+def age_decrypt_sha256(src: Path, identity: agecli.Secret) -> str:
     """The SHA-256 of the decrypted file; the plaintext only passes through this process."""
     age = agecli.age()
-    r, w = os.pipe()
-    try:
-        proc = subprocess.Popen([age, "-d", "-i", f"/dev/fd/{r}", str(src)], stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, pass_fds=(r,))
-    finally:
-        os.close(r)
-    os.write(w, identity.encode("ascii") + b"\n")
-    os.close(w)
+    with agecli.secret_args(identity) as (args, opts):
+        proc = subprocess.Popen([age, "-d", *args, str(src)], stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, **opts)
     sha = hashlib.sha256()
     for chunk in iter(lambda: proc.stdout.read(1 << 16), b""):
         sha.update(chunk)
@@ -180,12 +186,13 @@ def cmd_passwords(a, scratch_factory=ram_scratch, ask=input, now=datetime.now) -
     user = a.user or getpass.getuser()
     if not _USER.fullmatch(user):
         raise Fail(f"the user name {user!r} can only have letters, digits, '.', '_' and '-'", 2)
-    recipients = recipients_for(a)
     name = out_name(user, now())
     if (out_dir / f"{name}.age").exists():
         raise Fail(f"{out_dir / (name + '.age')} exists already: nothing was overwritten", 2)
+    recipients = recipients_for(a)
+    direct = isinstance(recipients, agecli.Passphrase)
     keys = None
-    if a.verify:  # which passphrase keys can check the result
+    if a.verify and not direct:  # which passphrase keys can check the result
         cfg = catalog.resolve(a.source).load()
         keys = [k for k in cfg["keys"] if k.get("identifier") and k.get("public_key") in recipients]
         if not keys:
@@ -210,17 +217,18 @@ def cmd_passwords(a, scratch_factory=ram_scratch, ask=input, now=datetime.now) -
         del data
         enc = plain.with_name(f"{name}.age")
         age_encrypt(plain, enc, recipients)
-        if keys:
-            identity = identity_for(keys)
+        if keys or direct:
+            identity = recipients if direct else identity_for(keys)
             if age_decrypt_sha256(enc, identity) != plain_sha:
                 raise Fail("the encrypted file doesn't decrypt to the export: nothing was kept")
             info("✓ decrypts to the export")
         final = move_into(enc, out_dir)
     info("Scratch area deleted.")
-    fps = ", ".join(keyspec.fingerprint(r) for r in recipients)
+    fps = ("with the passphrase " + catalog.resolve(a.source).load()["passphrase"]["name"] if direct
+           else "to " + ", ".join(keyspec.fingerprint(r) for r in recipients))
     print(f"{final}")
     count = "an unknown number of entries" if n is None else f"{n} entr{'y' if n == 1 else 'ies'}"
-    print(f"  {count}, encrypted to {fps}")
+    print(f"  {count}, encrypted {fps}")
     return 0
 
 

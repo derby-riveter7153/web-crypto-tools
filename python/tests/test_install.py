@@ -53,13 +53,13 @@ def test_pinned_hashes_look_right():
 
 def test_installs_checked_tarball(tmp_path, monkeypatch, host_key):
     tgz = tmp_path / "age.tar.gz"
-    digest = make_tarball(tgz, {"age/age": FAKE_AGE, "age/age-keygen": b"#!/bin/sh\n",
+    digest = make_tarball(tgz, {"age/age": FAKE_AGE, "age/age-keygen": b"#!/bin/sh\n", "age/age-plugin-batchpass": b"#!/bin/sh\n",
                                 "age/LICENSE": b"x", "age/age-plugin-pq": b"x"})
     monkeypatch.setitem(install.AGE_SHA256, host_key, digest)
     dest = tmp_path / "bin"
     paths = install.install(dest, from_file=tgz, key=host_key)
-    assert sorted(p.name for p in paths) == ["age", "age-keygen"]
-    assert sorted(os.listdir(dest)) == ["age", "age-keygen"]  # nothing else, no temp files
+    assert sorted(p.name for p in paths) == ["age", "age-keygen", "age-plugin-batchpass"]
+    assert sorted(os.listdir(dest)) == ["age", "age-keygen", "age-plugin-batchpass"]  # nothing else, no temp files
     assert os.access(dest / "age", os.X_OK)
     # reinstall over it is fine
     install.install(dest, from_file=tgz, key=host_key)
@@ -84,7 +84,7 @@ def test_refuses_symlink_member(tmp_path, monkeypatch, host_key):
 
 def test_refuses_wrong_version(tmp_path, monkeypatch, host_key):
     tgz = tmp_path / "age.tar.gz"
-    digest = make_tarball(tgz, {"age/age": b"#!/bin/sh\necho v1.2.0\n", "age/age-keygen": b"x"})
+    digest = make_tarball(tgz, {"age/age": b"#!/bin/sh\necho v1.2.0\n", "age/age-keygen": b"x", "age/age-plugin-batchpass": b"x"})
     monkeypatch.setitem(install.AGE_SHA256, host_key, digest)
     with pytest.raises(install.InstallError, match="v1.2.0"):
         install.install(tmp_path / "bin", from_file=tgz, key=host_key)
@@ -100,7 +100,7 @@ def test_real_download(tmp_path):
 
 def test_cli_install_from_file(tmp_path, monkeypatch, host_key):
     tgz = tmp_path / "age.tar.gz"
-    digest = make_tarball(tgz, {"age/age": FAKE_AGE, "age/age-keygen": b"#!/bin/sh\n"})
+    digest = make_tarball(tgz, {"age/age": FAKE_AGE, "age/age-keygen": b"#!/bin/sh\n", "age/age-plugin-batchpass": b"#!/bin/sh\n"})
     monkeypatch.setitem(install.AGE_SHA256, host_key, digest)
     from wct.cli import main
     assert main(["install-age", "--from", str(tgz), "--dir", str(tmp_path / "b")]) == 0

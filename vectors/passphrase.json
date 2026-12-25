@@ -1,0 +1,13 @@
+{
+  "spec": "spec/archive.md section 5.6: words used directly as an age passphrase",
+  "words": "abandon ability able about above absent absorb abstract",
+  "typed": [
+    "ABANDON-Ability_able, abou abov absent absorb.Abstract",
+    "1. aban 2. abil 3. able 4. abou 5. abov 6. abse 7. abso 8. abst"
+  ],
+  "contents": "opened with words alone\n",
+  "files": {
+    "age v1.4.0": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IHNjcnlwdCBFTUZRN1lQc3dDcjhRR2lL\nS0l6dEVBIDE4Cm03RmRkTmsveTU1Y0pySGtGVDY3elZkU0dYTlQ2cEcyUWN2cVBC\nUE52VTgKLS0tIDJFZEFpYWk0Rzh6dlc2SzJTYnJSTFhoZjJ3N054MzhkYzltcWdH\nZmovRzgKzDh+kM04bU32iAK+vFCHClWgbyUI7ZrvRcMalG2ZsIp1L7LTX7Tkdm/C\n4IwxamPOS9eUzafeHRA=\n-----END AGE ENCRYPTED FILE-----\n",
+    "the web page (typage)": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IHNjcnlwdCBHWll5aW5ZaHk2ZzlyZmdN\nUitFWm5BIDE4CmhqV09LS2x1TUpvbXo2UjdCT1dBTHhJVUpjdHdQZVZQRTlOSVA5\nT3FRSk0KLS0tIFhNNXcwdUVrVkhLbnFpU2EzT3pOU1JZdFNMcFY5cUEyWTFJV0pq\nTGJ0NVUKjm2a0e9bp3l4C7lp0noNliyuScEwcytAe6LSt8ESV6dJsYw1HKMbsbZC\no39I3crGtldbDmtsT08=\n-----END AGE ENCRYPTED FILE-----\n"
+  }
+}

@@ -96,7 +96,7 @@ const groups = {
   async home() {
     const p = await open('home', 'index.html');
     expect((await p.$$eval('ul.tasks a', (a) => a.map((x) => x.getAttribute('href')))).join() === 'create.html,crypt.html,recover.html', 'home: leads to the three tasks');
-    for (const [href, title] of [['create.html', 'Create a key'], ['crypt.html', 'Encrypt or decrypt'], ['recover.html', 'Recover a key']]) {
+    for (const [href, title] of [['create.html', 'Create a key'], ['crypt.html', 'Encrypt or decrypt'], ['recover.html', 'Recover']]) {
       await p.goto(`${fileUrl}index.html`);
       await p.click(`ul.tasks a[href="${href}"]`);
       expect((await p.title()) === title && (await text(p, 'nav strong')).length > 0, `home: ${href} opens`);
@@ -243,7 +243,7 @@ const groups = {
     expect(!(await p.isVisible('#s-decrypt')) && (await p.isEnabled('#enctextbtn')), 'crypt: a public key alone is enough to encrypt');
     await p.click('#enctextbtn');
     await settled(p, '#encstatus');
-    expect(/Set your key first/.test(await text(p, '#encstatus')), 'crypt: "To my key" without a key is explained');
+    expect(/Set your words or key first/.test(await text(p, '#encstatus')), 'crypt: "To my key" without a key is explained');
     await p.uncheck('#tome');
     await p.click('#enctextbtn');
     await settled(p, '#encstatus');
@@ -354,6 +354,119 @@ const groups = {
     expect(!(await p.isVisible('#sharesbox')), 'recover: the share boxes are hidden then');
     await p.click('#clear');
     expect((await value(p, '#secret')) === '' && !(await p.isVisible('#result')), 'recover: Clear all');
+  },
+
+  // Words alone, as an age passphrase, from creating them to decrypting.
+  async direct() {
+    const p = await open('direct', 'create.html');
+    const words = alice.password;
+    expect((await p.isChecked('input[name=mode][value=direct]')) && (await text(p, '#identlabel')) === 'Name' && (await text(p, '#derive')) === 'Use these words', 'direct: random words are the default');
+    await p.fill('#secret', words.toUpperCase().replaceAll(' ', '-'));
+    await p.click('#derive');
+    await settled(p, '#status');
+    expect((await text(p, '#status')) === 'Give the words a name.', 'direct: asks for a name');
+    await p.fill('#ident', 'Home');
+    await p.click('#derive');
+    await p.waitForSelector('#s-kit:visible');
+    expect(!(await p.isVisible('#keyresult')) && (await value(p, '#key')) === '' && (await value(p, '#fp')) === '', 'direct: no key is made');
+    await p.uncheck('#dosplit');
+    await p.click('#make');
+    await settled(p, '#kitstatus');
+    expect(/First check your written copy/.test(await text(p, '#kitstatus')), 'direct: without shares, the written copy is checked first');
+    await p.fill('#again', words);
+    expect((await text(p, '#againcheck')) === '✓ Your copy is right.', 'direct: the written copy is right');
+    await p.click('#make');
+    await p.waitForSelector('.packet');
+    const plain = await text(p, '#kit');
+    expect(!plain.includes('abandon') && !/identity\.txt|ingerprint|Argon2/.test(plain) && plain.includes('| age -d | tar -x') && plain.includes('Name: home'), 'direct: the kit has no secret, and nothing about keys');
+    expect((await pdfPages(p, 'Letter')) === 2, 'direct: the kit is 2 pages');
+    await p.check('#dosplit');
+    await p.fill('#ktitle', 'Family documents');
+    await p.fill('#kwhere', 'Google Drive\nUSB drive');
+    await p.click('#make');
+    await p.waitForSelector('.packet:nth-child(6)');
+    const sheets = await p.$$eval('pre.sheet', (e) => e.map((x) => x.textContent));
+    const parsed = sheets.flatMap((t) => sh.parseSheets(t));
+    expect(parsed.length === 5 && parsed.every((s) => s.mode === 'direct' && s.identifiers.join() === 'home' && s.fingerprint === null), 'direct: the sheets say "age passphrase" and the name');
+    expect((await pdfPages(p, 'Letter')) === 13 && (await pdfPages(p, 'A4')) === 13, 'direct: 2 pages for each holder and 3 for the owner');
+    await p.screenshot({ path: screenshot('direct-kit'), fullPage: true });
+
+    // Three of the sheets, on the recovery page.
+    const r = await open('direct recover', 'recover.html');
+    await r.fill('#paste', sheets.slice(1, 4).join('\n'));
+    await r.click('#recover');
+    await settled(r, '#status');
+    expect((await r.inputValue('#rwords')) === words && (await text(r, '#wname')).includes('“home”') && !(await r.isVisible('#keyresult')) && !(await r.isVisible('#showsecret')), 'direct: the shares give the words, and no key');
+    expect((await r.isVisible('#nextwords')) && !(await r.isVisible('#nextkey')) && (await text(r, '#next')).includes('| age -d | tar -x'), 'direct: and how to open the files with them');
+    expect(!/fingerprint/.test(await text(r, '#notes')), 'direct: no talk of a fingerprint');
+    await r.screenshot({ path: screenshot('direct-recover'), fullPage: true });
+    await r.fill('#paste', '');
+    expect((await value(r, '#rwords')) === '' && !(await r.isVisible('#result')), 'direct: editing clears the words');
+
+    // Encrypt with them, typed twice, and decrypt.
+    const c = await open('direct crypt', 'crypt.html', { init: () => { delete window.showSaveFilePicker; } });
+    const use = async () => { await c.click('#derive'); await settled(c, '#status'); };
+    expect(!(await c.isVisible('#ident')) && (await c.isVisible('#again')), 'direct: no identifier, but the words twice to encrypt');
+    await c.fill('#secret', words);
+    await c.fill('#again', words.replace('abstract', 'absurd'));
+    await use();
+    expect(/don't hold the same words/.test(await text(c, '#status')) && (await text(c, '#againcheck')) === 'Not the same yet', 'direct: a mistyped word is caught before encrypting');
+    await c.fill('#again', words.toUpperCase());
+    await use();
+    await c.fill('#others', vectors[1].recipient);
+    await c.fill('#enctext', 'note');
+    await c.click('#enctextbtn');
+    await settled(c, '#encstatus');
+    expect(/can't combine words with public keys/.test(await text(c, '#encstatus')), 'direct: words and public keys don\'t mix');
+    await c.fill('#others', '');
+    await c.click('#enctextbtn');
+    await settled(c, '#encstatus');
+    const armored = await c.inputValue('#encresult textarea');
+    expect((await text(c, '#encstatus')) === 'Encrypted with the words.', 'direct: encrypts text');
+    const photo = randomBytes(200000);
+    await c.setInputFiles('#encfile', [upload('photo.jpg', photo)]);
+    await c.click('#encfilebtn');
+    await settled(c, '#encstatus');
+    const enc = await save(c, '#encresult li a');
+    expect(enc.bytes.subarray(0, 32).toString().startsWith('age-encryption.org/v1\n-> scrypt '), 'direct: a file in age\'s own passphrase format');
+    // A set made for decrypting, without the second box, can't be used to encrypt.
+    await c.fill('#again', '');
+    await c.check('input[name=task][value=decrypt]');
+    expect(!(await c.isVisible('#again')), 'direct: once is enough to decrypt');
+    await use();
+    await c.setInputFiles('#decfile', [upload('photo.jpg.age', enc.bytes)]);
+    await c.click('#decfilebtn');
+    await settled(c, '#decstatus');
+    expect((await save(c, '#decresult li a')).bytes.equals(photo), 'direct: identical file back');
+    await c.fill('#dectext', armored);
+    await c.click('#dectextbtn');
+    await settled(c, '#decstatus');
+    expect((await c.inputValue('#decresult textarea')) === 'note', 'direct: decrypts text');
+    await c.screenshot({ path: screenshot('direct-crypt'), fullPage: true });
+    await c.check('input[name=task][value=encrypt]');
+    expect(await c.isDisabled('#encfilebtn'), 'direct: words given once to decrypt aren\'t used to encrypt');
+    // The wrong words, and the wrong kind of secret, are explained.
+    await c.check('input[name=task][value=decrypt]');
+    await c.fill('#secret', words.replace('abstract', 'absurd'));
+    await use();
+    await c.click('#dectextbtn');
+    await settled(c, '#decstatus');
+    expect(/words don't open/.test(await text(c, '#decstatus')), 'direct: wrong words are explained');
+    await derive(c, alice);
+    await c.click('#decfilebtn');
+    await settled(c, '#decstatus');
+    expect(/opens with words alone/.test(await text(c, '#decstatus')), 'direct: a key on a passphrase file is explained');
+    await c.check('input[name=task][value=encrypt]');
+    await c.click('#enctextbtn');
+    await settled(c, '#encstatus');
+    const toKey = await c.inputValue('#encresult textarea');
+    await c.check('input[name=task][value=decrypt]');
+    await c.check('input[name=mode][value=direct]');
+    await use();
+    await c.fill('#dectext', toKey);
+    await c.click('#dectextbtn');
+    await settled(c, '#decstatus');
+    expect(/encrypted to a key/.test(await text(c, '#decstatus')), 'direct: words on a key file are explained');
   },
 
   offline,

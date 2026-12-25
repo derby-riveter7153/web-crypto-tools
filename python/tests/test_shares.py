@@ -39,7 +39,7 @@ def test_secret_files():
 @pytest.mark.parametrize("v", V["splits"], ids=lambda v: v["name"])
 def test_deterministic_splits(v):
     f = bytes.fromhex(v["file_hex"])
-    assert keyspec.password_for(v["secret"], v["mode"]) == v["password"]
+    assert shares.password_for(v["secret"], v["mode"]) == v["password"]
     assert shares.secret_file(v["password"]) == f
     xs = [s["x"] for s in v["shares"]]
     got = shares.split(f, v["k"], xs, [bytes.fromhex(c) for c in v["coefficients_hex"]])

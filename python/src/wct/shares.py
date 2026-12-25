@@ -44,12 +44,17 @@ def gf_div(a: int, b: int) -> int:
 BLOCK = 64
 MAX_SHARES = 255
 DEFAULT_K, DEFAULT_N = 3, 5
-STEMS = {"words": "words.txt", "passphrase": "passphrase.txt"}
-MODE_NAMES = {"words": "BIP-39 words", "passphrase": "passphrase"}
+# "direct": BIP-39 words used as an age passphrase as they are, with no key derived from them.
+STEMS = {"words": "words.txt", "passphrase": "passphrase.txt", "direct": "words.txt"}
+MODE_NAMES = {"words": "BIP-39 words", "passphrase": "passphrase", "direct": "age passphrase"}
 
 
 class ShareError(ValueError):
     pass
+
+
+def password_for(secret: str, mode: str) -> str:
+    return keyspec.password_for(secret, "words" if mode == "direct" else mode)
 
 
 # --- the secret file (section 2) ---
@@ -191,6 +196,18 @@ def recovery_note(sh: Share) -> str:
     more = k - 1
     what = "the passphrase" if sh.mode == "passphrase" else "the BIP-39 words"
     ident = "an identifier above" if sh.identifiers else "its identifier"
+    if sh.mode == "direct":
+        last = ["5. The words open the files as they are. For a file ending .age, run",
+                "     age -d -o FILE FILE.age",
+                "   and type them when it asks: lowercase, in full, one space between.",
+                "   The recovery kit says how to open backup archives. The web page",
+                "   takes these sheets, and gives the words:",
+                f"   {PAGE}/recover.html"]
+    else:
+        last = [f"5. Make the key from the secret and {ident}, with",
+                "   `wct key` or the web page:",
+                f"   {PAGE}/recover.html",
+                *([f"   Its fingerprint must be {sh.fingerprint}."] if sh.fingerprint else [])]
     lines = [
         "Recovering with gfshare instead of the web page",
         "(gfcombine: on Debian/Ubuntu, apt install gfshare; xxd and shasum come",
@@ -214,10 +231,7 @@ def recovery_note(sh: Share) -> str:
         f"     gfcombine -o {stem} {stem}.*",
         f"4. The first line of {stem} is the secret ({what}); the",
         "   spaces after it are padding.",
-        f"5. Make the key from the secret and {ident}, with",
-        "   `wct key` or the web page:",
-        f"   {PAGE}/recover.html",
-        *([f"   Its fingerprint must be {sh.fingerprint}."] if sh.fingerprint else []),
+        *last,
         "",
         *(["gfcombine checks nothing itself: step 2 and the fingerprint are the",
            "checks."] if sh.fingerprint else ["gfcombine checks nothing itself: step 2 is the check."]),
@@ -309,8 +323,8 @@ def parse_sheets(text: str, source: str = "") -> list[Share]:
             elif key == "secret":
                 modes = {v.lower(): k for k, v in MODE_NAMES.items()}
                 if value.lower() not in modes:
-                    raise ShareError(f"{cur.name}: Secret should be "
-                                     f"'{MODE_NAMES['words']}' or '{MODE_NAMES['passphrase']}'")
+                    raise ShareError(f"{cur.name}: Secret should be '{MODE_NAMES['words']}', "
+                                     f"'{MODE_NAMES['passphrase']}' or '{MODE_NAMES['direct']}'")
                 cur.mode = modes[value.lower()]
             elif key == "identifier":
                 cur.identifiers.append(value)
@@ -408,11 +422,11 @@ def check_shares(shares: list[Share]) -> tuple[int | None, str | None]:
 def decode_secret(data: bytes, mode: str | None) -> tuple[str, str]:
     """Step 6: the cheap check. Returns (secret, mode)."""
     secret = read_secret_file(data)
-    if mode == "words" or mode is None:
+    if mode != "passphrase":
         try:
-            return keyspec.canonical_words(secret), "words"
+            return keyspec.canonical_words(secret), mode or "words"
         except keyspec.InputError:
-            if mode == "words":
+            if mode is not None:
                 raise ShareError("the combined secret isn't BIP-39 words: "
                                  "wrong or mixed shares") from None
     try:
@@ -474,7 +488,7 @@ def recover(shares: list[Share], fingerprint_of=None) -> Recovered:
                 break
     elif candidates and (len(candidates) == 1 or len(candidates[0][2]) > len(candidates[1][2])):
         chosen = candidates[0]
-        if not expected:
+        if not expected and mode != "direct":
             notes.append("no key fingerprint on the shares: compare the key with your records")
     if chosen:
         secret, m, subsets = chosen
@@ -564,7 +578,7 @@ def make_set(secret: str, mode: str, k: int = DEFAULT_K, n: int = DEFAULT_N, *,
              xs: list[int] | None = None, label: str = "", identifiers: list[str] = (),
              fingerprint: str | None = None, set_id: str | None = None,
              coefficients: list[bytes] | None = None) -> ShareSet:
-    password = keyspec.password_for(secret, mode)
+    password = password_for(secret, mode)
     data = secret_file(password)
     if not 2 <= k <= n <= MAX_SHARES:
         raise ShareError("need 2 ≤ threshold ≤ shares ≤ 255")

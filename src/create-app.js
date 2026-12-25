@@ -1,11 +1,11 @@
-// create.html: make a key, check the written copy, and print the recovery kit. With shares,
+// create.html: make a secret, and a key from it if wanted, check the written copy, and print the recovery kit. With shares,
 // the kit is a set of packets: one for each share holder (their share, and how to recover) and
 // one for the owner (no share in it), so that no packet but all of them together, or k of the
 // holders', gives the secret away.
 import qrcode from 'qrcode-generator';
-import { generateWords, passwordFor, InputError, SPEC } from './derive.js';
-import { $, el, say, mark, busy, copyText, deriveKey, secretForm, footer } from './ui.js';
-import { makeKit, recoverySteps, RECOVER, MODE_NAMES } from './kit.js';
+import { generateWords, canonicalIdentifier, InputError, SPEC } from './derive.js';
+import { $, el, say, mark, busy, copyText, canonicalSecret, deriveKey, secretForm, footer } from './ui.js';
+import { makeKit, isDirect, recoverySteps, RECOVER, MODE_NAMES } from './kit.js';
 import { makeSet, relabel, sheetWithNote, checkReport, fileName, DEFAULT_K, DEFAULT_N } from './shares.js';
 import { RELEASE } from './release.js';
 
@@ -20,12 +20,23 @@ $('params').textContent = `Scheme v${SPEC.version}: Argon2id v0x13 · m=${a.memo
 
 // ---- 1. The key ---------------------------------------------------------------------------
 
-let key = null; // from deriveKey, plus the canonical secret
+// { id, mode, secret (canonical) }, and unless mode is 'direct' what deriveKey gives.
+let key = null;
+
+const KEY_IDENT = ['Identifier', '(plain ASCII, such as an email address; capitals don\'t matter)',
+  'Not secret, but needed to recover. Use one that is yours alone. It\'s printed on the recovery kit.', 'Create the key'];
+const KINDS = { // the note, then the identifier's label, hint and note, and the button
+  direct: ['The words open your files as they are. This is the simplest to recover: the age tool and the words are enough. You need the words to encrypt, too.',
+    'Name', '(for these words, such as “home”; plain ASCII)', 'Not secret, and not needed to decrypt. It only tells you, years from now, which words to look for.', 'Use these words'],
+  words: ['The words and an identifier make a key pair. You, or other people, can then encrypt to its public key without the words. Recovery takes one more step.', ...KEY_IDENT],
+};
+KINDS.passphrase = [KINDS.words[0].replace('The words and', 'The passphrase and').replace('without the words', 'without the passphrase'), ...KEY_IDENT];
 
 const form = secretForm({
   onEdit: () => setKey(null),
   onMode: (mode) => {
-    const words = mode === 'words';
+    const words = mode !== 'passphrase';
+    for (const [i, id] of ['kindnote', 'identlabel', 'identhint', 'identnote', 'derive'].entries()) $(id).textContent = KINDS[mode][i];
     $('wordsnote').hidden = !words;
     $('passnote').hidden = words;
     $('generate').hidden = !words;
@@ -38,7 +49,8 @@ function setKey(k) {
   $('fp').value = k?.fingerprint ?? '';
   $('pub').value = k?.recipient ?? '';
   $('key').value = k?.identity ?? '';
-  for (const id of ['keyresult', 's-again', 's-kit']) $(id).hidden = !k;
+  for (const id of ['s-again', 's-kit']) $(id).hidden = !k;
+  $('keyresult').hidden = !k?.identity;
   $('again').value = '';
   mark($('againcheck'), '');
   if (!k) say(status, '');
@@ -54,12 +66,15 @@ $('generate').addEventListener('click', () => {
 
 $('derive').addEventListener('click', () => busy($('derive'), status, async () => {
   setKey(null);
-  say(status, 'Making the key… (this takes a few seconds)');
+  if (form.mode() !== 'direct') say(status, 'Making the key… (this takes a few seconds)');
   const secret = $('secret').value;
   const mode = form.mode();
-  const k = await deriveKey(secret, $('ident').value, mode);
+  const text = canonicalSecret(secret, mode);
+  let k = { id: canonicalIdentifier($('ident').value), mode };
+  if (!k.id) throw new Error(mode === 'direct' ? 'Give the words a name.' : 'Give an identifier.');
+  if (mode !== 'direct') k = await deriveKey(secret, $('ident').value, mode);
   if (secret !== $('secret').value || mode !== form.mode()) return; // edited meanwhile
-  setKey({ ...k, secret: passwordFor(secret, mode) });
+  setKey({ ...k, secret: text });
   say(status, 'Done. Now check what you wrote down, below.');
 }));
 
@@ -70,7 +85,7 @@ $('copykey').addEventListener('click', () => copyText(key.identity, status));
 
 function copyMatches() {
   try {
-    return passwordFor($('again').value, key.mode) === key.secret;
+    return canonicalSecret($('again').value, key.mode) === key.secret;
   } catch (e) {
     if (!(e instanceof InputError)) throw e;
     return false;
@@ -83,7 +98,7 @@ $('again').addEventListener('input', () => {
   const node = $('againcheck');
   if (!$('again').value.trim()) return mark(node, '');
   if (copyMatches()) return mark(node, '✓ Your copy is right.', 'ok');
-  if (key.mode !== 'words') return mark(node, 'Not the same yet.', '');
+  if (key.mode === 'passphrase') return mark(node, 'Not the same yet.', '');
   // Point at the first word that is wrong, once it is finished.
   const typed = $('again').value.toLowerCase().split(/[^a-z]+/).filter(Boolean);
   if (/[a-z]$/i.test($('again').value)) typed.pop(); // still being typed
@@ -198,11 +213,17 @@ function ownerPacket(kit, set) {
     el('p', { textContent: `There is no secret in this kit, so it can be kept with the encrypted files. ${kit.shares
       ? `The secret is split: ${kit.shares.n} other people or places each have a packet with one share, and any ${kit.shares.k} of those recover it.`
       : 'The secret is written down separately. Keep the two apart: together they open the files.'}` }),
-    el('h3', { textContent: 'Key' }),
-    el('p', {}, 'Identifier: ', el('strong', { textContent: k.id })),
-    el('p', { textContent: `Secret: ${MODE_NAMES[k.mode]}` }),
-    el('p', { textContent: 'Key fingerprint (shows that the recovered key is the right one):' }),
-    el('p', { className: 'kfp', textContent: k.fingerprint }));
+    ...(isDirect(kit) ? [
+      el('h3', { textContent: 'Passphrase' }),
+      el('p', {}, 'Name: ', el('strong', { textContent: k.id }), ' (which words to look for; not needed to decrypt)'),
+      el('p', { textContent: `Secret: ${MODE_NAMES[k.mode]} (BIP-39 words)` }),
+    ] : [
+      el('h3', { textContent: 'Key' }),
+      el('p', {}, 'Identifier: ', el('strong', { textContent: k.id })),
+      el('p', { textContent: `Secret: ${MODE_NAMES[k.mode]}` }),
+      el('p', { textContent: 'Key fingerprint (shows that the recovered key is the right one):' }),
+      el('p', { className: 'kfp', textContent: k.fingerprint }),
+    ]));
   if (set) {
     first.append(el('h3', { textContent: `Shares: set ${kit.shares.set}, any ${kit.shares.k} of ${kit.shares.n}` }),
       el('p', { textContent: 'Fill in by hand as you give them out:' }),
@@ -249,7 +270,7 @@ $('make').addEventListener('click', () => busy($('make'), $('kitstatus'), async 
   if (split) {
     if (made && made.k === k && made.n === n) made.set = relabel(made.set, title);
     else {
-      const set = makeSet(key.secret, key.mode, k, n, { label: title, identifiers: [key.id], fingerprint: key.fingerprint });
+      const set = makeSet(key.secret, key.mode, k, n, { label: title, identifiers: [key.id], fingerprint: key.fingerprint ?? null });
       replaced = made?.set.shares[0].setId;
       made = { set, k, n };
     }

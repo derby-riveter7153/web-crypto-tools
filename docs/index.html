@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oFTPH4Gq8AhmGE6o6WbGFoqWtl5rJ0+tBSJG0QOuRWs=' 'wasm-unsafe-eval'; style-src 'sha256-eHavV8c6VJ+XALv+ScGohpyHnG3muDdwT5BKH8I3/xQ='; img-src 'self'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PQ6HHVGDn0ZKo6OcrvSW9Ag4W15V9Vad0jtuB6XjrQE=' 'wasm-unsafe-eval'; style-src 'sha256-eHavV8c6VJ+XALv+ScGohpyHnG3muDdwT5BKH8I3/xQ='; img-src 'self'; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>web-crypto-tools</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -117,14 +117,15 @@ textarea.veiled { color: transparent; }
   <p class="note">Everything runs in this page: nothing you type or open is sent over the network (enforced by Content-Security-Policy). It works offline once opened.</p>
 
   <ul class="tasks">
-    <li><a href="create.html"><strong>Create a key</strong> <span>Once, at the start. Make a key from random words, then print its recovery kit, with the words split into shares if you like.</span></a></li>
-    <li><a href="crypt.html"><strong>Encrypt or decrypt</strong> <span>Files or text, with your key or someone's public key.</span></a></li>
-    <li><a href="recover.html"><strong>Recover</strong> <span>You have share sheets or a recovery kit, and need the key back.</span></a></li>
+    <li><a href="create.html"><strong>Create a key</strong> <span>Once, at the start. Get random words, then print their recovery kit, with the words split into shares if you like.</span></a></li>
+    <li><a href="crypt.html"><strong>Encrypt or decrypt</strong> <span>Files or text, with your words, your key, or someone's public key.</span></a></li>
+    <li><a href="recover.html"><strong>Recover</strong> <span>You have share sheets, and need the words or key back.</span></a></li>
   </ul>
 
   <h2>How it works</h2>
-  <p>Your key is made from two things: a <strong>secret</strong> (random words, or a passphrase) and an <strong>identifier</strong> (such as your email address). The same two always make the same key, so there is no key file to lose. Only the secret has to be kept private.</p>
-  <p>Files are encrypted in the standard <a href="https://age-encryption.org" rel="noreferrer">age</a> format, with its post-quantum keys. Shares are standard Shamir shares, compatible with <code>gfshare</code>. So neither depends on this page: other tools open them too.</p>
+  <p>The simplest way is <strong>random words</strong>, used directly: whoever has them can open the files, with this page or any age tool. Write them down, or split them into shares; nothing else has to be kept.</p>
+  <p>Or the page can make a <strong>key</strong> from two things: a <strong>secret</strong> (random words, or a passphrase) and an <strong>identifier</strong> (such as your email address). The same two always make the same key, so there is no key file to lose. A key has a public half, which encrypts files without the secret, and lets other people encrypt to you.</p>
+  <p>Files are encrypted in the standard <a href="https://age-encryption.org" rel="noreferrer">age</a> format, with a passphrase or its post-quantum keys. Shares are standard Shamir shares, compatible with <code>gfshare</code>. So neither depends on this page: other tools open them too.</p>
   <p class="note" id="release"></p>
   <p class="note" id="offline" role="status"></p>
 </main>
@@ -2176,7 +2177,7 @@ zebra
 zero
 zone
 zoo`.split(`
-`));var h=Object.freeze({version:1,domain:"web-crypto-tools age-pq v1 argon2id m=262144 t=3 p=1",minWords:8,minPassphraseChars:20,argon2:Object.freeze({variant:"argon2id",version:19,memoryKiB:262144,iterations:3,parallelism:1,hashLength:32}),hrp:"age-secret-key-pq-"});var k=new Set(n),A=new Map(n.map(t=>[t.slice(0,4),t]));var o="[\\t\\n\\v\\f\\r \\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+",S=new RegExp(`^${o}|${o}$`,"gu"),C=new RegExp(o,"gu");var T=Object.freeze(["words","passphrase"]);var f=!1;function a(t){f=t}globalThis.crypto?.subtle||a(!0);function l(){return/\/v(\d+)\/[^/]*$/.exec(location.pathname)?"Release 1, the frozen copy: these files never change.":"Release 1. Each release is also kept unchanged in v1/ (the frozen copy)."}var d=t=>document.getElementById(t);function p(){d("release").textContent=l();let t=d("offline");"serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready.then(()=>{t.textContent="\u2713 Saved for offline use. To get an app icon on iPhone: Share \u2192 Add to Home Screen."}),u=>{t.textContent=`Offline use unavailable: ${u.message}`})}p();})();
+`));var h=Object.freeze({version:1,domain:"web-crypto-tools age-pq v1 argon2id m=262144 t=3 p=1",minWords:8,minPassphraseChars:20,argon2:Object.freeze({variant:"argon2id",version:19,memoryKiB:262144,iterations:3,parallelism:1,hashLength:32}),hrp:"age-secret-key-pq-"});var k=new Set(n),A=new Map(n.map(t=>[t.slice(0,4),t]));var o="[\\t\\n\\v\\f\\r \\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]+",S=new RegExp(`^${o}|${o}$`,"gu"),C=new RegExp(o,"gu");var T=Object.freeze(["words","passphrase"]);var f=!1;function a(t){f=t}globalThis.crypto?.subtle||a(!0);function l(){return/\/v(\d+)\/[^/]*$/.exec(location.pathname)?"Release 1, the frozen copy: these files never change.":"Release 1. Each release is also kept unchanged in v1/ (the frozen copy)."}var p=t=>document.getElementById(t);function d(){p("release").textContent=l();let t=p("offline");"serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")&&navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready.then(()=>{t.textContent="\u2713 Saved for offline use. To get an app icon on iPhone: Share \u2192 Add to Home Screen."}),u=>{t.textContent=`Offline use unavailable: ${u.message}`})}d();})();
 </script>
 </body>
 </html>

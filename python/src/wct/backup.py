@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import __version__, archive, destination, manifest, rclone
+from . import __version__, agecli, archive, destination, manifest, passphrase, rclone
 from .catalog import Source, write_atomic
 from .excludes import DEFAULT_EXCLUDES_VERSION, Excludes
 from .scan import walk
@@ -87,12 +87,18 @@ def human(n: int) -> str:
 
 
 def key_entries(cfg: dict) -> list[dict]:
-    """ARCHIVE-INFO keys: derived keys only (scheme, secret, identifier, fingerprint)."""
+    """ARCHIVE-INFO keys: the passphrase, or the derived keys (scheme, secret, identifier,
+    fingerprint)."""
+    if cfg.get("passphrase"):
+        return [{"scheme": passphrase.SCHEME, "secret": "words", "identifier": cfg["passphrase"]["name"]}]
     return [{k: key[k] for k in ("scheme", "secret", "identifier", "fingerprint") if k in key}
             for key in cfg["keys"] if key.get("identifier")]
 
 
 def fingerprints(cfg: dict) -> list[str]:
+    """What the source's archives are encrypted to; a delta needs the same as its base."""
+    if cfg.get("passphrase"):
+        return ["passphrase:{name}:{id}".format(**cfg["passphrase"])]
     return sorted(k["fingerprint"] for k in cfg["keys"])
 
 
@@ -105,7 +111,7 @@ def load_base_manifest(src: Source) -> dict[str, dict]:
     return out
 
 
-def make(src: Source, cfg: dict, kind: str, identity: str) -> Result:
+def make(src: Source, cfg: dict, kind: str, identity: agecli.Secret) -> Result:
     """Steps 2–3: walk, write the wrapper locally, read it back and verify it."""
     if kind not in ("base", "delta"):
         raise ValueError(kind)
@@ -192,7 +198,9 @@ def make(src: Source, cfg: dict, kind: str, identity: str) -> Result:
             pw.abandon()
             raise
 
-    recipients = [k["public_key"] for k in cfg["keys"]]
+    if bool(cfg.get("passphrase")) != isinstance(identity, agecli.Passphrase):
+        raise BackupError("the secret given isn't the kind this source uses")
+    recipients = identity if cfg.get("passphrase") else [k["public_key"] for k in cfg["keys"]]
     try:
         result.info = archive.write_wrapper(str(dest), info, recipients, produce)
         # 3. read it back from disk, decrypt, check every file

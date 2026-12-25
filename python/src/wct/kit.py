@@ -13,10 +13,11 @@ from . import bech32, keyspec
 PAGE = "https://derby-riveter7153.github.io/web-crypto-tools/"
 RECOVER = PAGE + "recover.html"
 REPO = "https://github.com/derby-riveter7153/web-crypto-tools"
-MODE_NAMES = {"words": "BIP-39 words", "passphrase": "passphrase"}
+# "direct": BIP-39 words used as an age passphrase as they are; its id is only a name for them.
+MODE_NAMES = {"words": "BIP-39 words", "passphrase": "passphrase", "direct": "age passphrase"}
 # The newest frozen copy of the pages (docs/v1/) and the SHA-256 of its SHA256SUMS.
 # tests/test_kit.py checks it against docs/.
-FROZEN = {"url": PAGE + "v1/", "sums": "90db50ce680eb86185c2b09652523fb1090c4f1e2187fa039d70dbe5e45968ba"}
+FROZEN = {"url": PAGE + "v1/", "sums": "cd4471c2972ffcb2b2f8c8d4e904fe256669f9015616e9587150867120615147"}
 
 
 class KitError(ValueError):
@@ -56,8 +57,8 @@ def _tidy(s) -> str:
 
 
 def make_kit(inp: dict) -> dict:
-    """The kit's contents, checked and completed: {title, keys: [{id, mode, fingerprint}],
-    shares: {set, k, n} or None, where, notes}. inp: {title, keys: [{id, mode, fingerprint}],
+    """The kit's contents, checked and completed: {title, keys: [{id, mode, fingerprint}] (or
+    one passphrase, {id, mode: "direct"}: age puts no other key beside it), shares: {set, k, n} or None, where, notes}. inp: {title, keys: [{id, mode, fingerprint}],
     set, k, n, where, notes}."""
     given = inp.get("keys") or []
     keys = []
@@ -69,13 +70,18 @@ def make_kit(inp: dict) -> dict:
             raise KitError(f"{where}{str(e)[0].upper()}{str(e)[1:]}.") from None
         if not ident:
             raise KitError(f"{where}an identifier is needed.")
-        if k.get("mode") not in keyspec.MODES:
+        if k.get("mode") not in MODE_NAMES:
             raise KitError(f"{where}choose BIP-39 words or passphrase.")
+        if k["mode"] == "direct":
+            keys.append({"id": ident, "mode": k["mode"]})
+            continue
         if not _FP.fullmatch(k.get("fingerprint") or ""):
             raise KitError(f"{where}a key fingerprint is 8 characters, like wcnt-6rra.")
         keys.append({"id": ident, "mode": k["mode"], "fingerprint": k["fingerprint"]})
     if not keys:
         raise KitError("Add at least one key.")
+    if len(keys) > 1 and any(k["mode"] == "direct" for k in keys):
+        raise KitError("An age passphrase can't be combined with other keys.")
     shares = None
     if inp.get("set") or inp.get("k") or inp.get("n"):
         m = _SET.fullmatch(str(inp.get("set") or "").strip().lower())
@@ -92,8 +98,17 @@ def make_kit(inp: dict) -> dict:
             "where": _tidy(inp.get("where")), "notes": _tidy(inp.get("notes"))}
 
 
+def is_direct(kit: dict) -> bool:
+    """Whether the files open with the words themselves, and no key."""
+    return kit["keys"][0]["mode"] == "direct"
+
+
 def needs(kit: dict) -> str:
     """What a recovery needs, in one sentence."""
+    if is_direct(kit):
+        what, s = f"the BIP-39 words kept as “{kit['keys'][0]['id']}”", kit["shares"]
+        return (f"any {s['k']} of the {s['n']} share sheets of set {s['set']} (or {what})" if s
+                else f"{what}, which are not in this kit")
     kinds = " or ".join(dict.fromkeys(MODE_NAMES[k["mode"]] for k in kit["keys"]))
     s = kit["shares"]
     if s:
@@ -101,8 +116,54 @@ def needs(kit: dict) -> str:
     return f"the secret ({kinds}), which is kept apart from this kit"
 
 
+def _archives(opt: str) -> list:
+    """The archive commands: the same for a key and for a passphrase, but for age's option."""
+    return [
+        "A backup archive, ending .backup.tar, is a tar file with an encrypted tar file inside. Take the "
+        "newest one ending -base.backup.tar, and the newest delta of that base: its name starts the same "
+        "way, with -delta- and a time in place of -base. There may be no delta. In a new, empty folder:",
+        {"code": f"tar -xOf BASE.backup.tar payload.tar.age | age -d{opt} | tar -x\n"
+                 "shasum -a 256 -c SHA256SUMS\n"
+                 f"tar -xOf DELTA.backup.tar payload.tar.age | age -d{opt} | tar -x\n"
+                 "shasum -a 256 -c SHA256SUMS"},
+    ]
+
+
+def _direct_steps(kit: dict, copy: list[str]) -> list[dict]:
+    return [{"title": "1. Get the words", "paras": [
+        f"You need {needs(kit)}.",
+        *([f"Open {RECOVER} on any computer or phone, type in the share sheets, and press Recover. It "
+           "shows the words.",
+           "Without the page: each share sheet says how to combine the shares with gfcombine."]
+          if kit["shares"] else []),
+        "The words open the files as they are. No key is made from them, and the name is only a "
+        "reminder. When age asks for the passphrase, type them exactly: lowercase, every word in full, "
+        "one space between words, nothing before or after.",
+    ]}, {"title": "2. Open the files", "paras": [
+        "The files are encrypted with age (version 1.3 or later; https://age-encryption.org). For a file "
+        f"ending .age, use {PAGE}crypt.html, or:",
+        {"code": "age -d -o FILE FILE.age"},
+        *_archives(""),
+        "age asks for the words each time. Every shasum line should say OK. The files are under data/. "
+        "Files deleted since the base are still there; the delta's MANIFEST.jsonl lists the ones that "
+        "belong.",
+        "Or, on a Mac, wct does all of this for archives, and asks for the words:",
+        {"code": f"git clone {REPO}.git\ncd web-crypto-tools && python/install.sh\n"
+                 "wct restore BASE.backup.tar [DELTA.backup.tar] --to NEW-FOLDER"},
+    ]}, {"title": "If the tools are gone", "paras": [
+        "Nothing here depends on this project's pages or tools: age, tar and shasum are enough. The "
+        "files are in age's own passphrase format (scrypt), described at https://age-encryption.org/v1.",
+        *copy,
+    ]}]
+
+
 def recovery_steps(kit: dict, frozen: dict | None = None) -> list[dict]:
     """How to recover, as sections {title, paras: [str | {"code": str}]}: src/kit.js recoverySteps."""
+    copy = [f"A copy of the web pages that never changes: {frozen['url']}. Its file list, "
+            f"{frozen['url']}SHA256SUMS, has SHA-256 {frozen['sums']}; with it, shasum -a 256 -c checks "
+            "the files."] if frozen else []
+    if is_direct(kit):
+        return _direct_steps(kit, copy)
     fps = " or ".join(f"{k['fingerprint']} ({k['id']})" for k in kit["keys"])
     typed = ("Type in the share sheets, or the secret and the identifier" if kit["shares"]
              else "Type the secret and the identifier")
@@ -117,13 +178,7 @@ def recovery_steps(kit: dict, frozen: dict | None = None) -> list[dict]:
         "The files are encrypted with age (version 1.3 or later; https://age-encryption.org). For a file "
         f"ending .age, use {PAGE}crypt.html, or:",
         {"code": "age -d -i identity.txt -o FILE FILE.age"},
-        "A backup archive, ending .backup.tar, is a tar file with an encrypted tar file inside. Take the "
-        "newest one ending -base.backup.tar, and the newest delta of that base: its name starts the same "
-        "way, with -delta- and a time in place of -base. There may be no delta. In a new, empty folder:",
-        {"code": "tar -xOf BASE.backup.tar payload.tar.age | age -d -i identity.txt | tar -x\n"
-                 "shasum -a 256 -c SHA256SUMS\n"
-                 "tar -xOf DELTA.backup.tar payload.tar.age | age -d -i identity.txt | tar -x\n"
-                 "shasum -a 256 -c SHA256SUMS"},
+        *_archives(" -i identity.txt"),
         "Every line should say OK. The files are under data/. Files deleted since the base are still "
         "there; the delta's MANIFEST.jsonl lists the ones that belong. Delete identity.txt afterwards.",
         "Or, on a Mac, wct does all of this for archives, and asks for the secret:",
@@ -155,9 +210,7 @@ def recovery_steps(kit: dict, frozen: dict | None = None) -> list[dict]:
                  "salt         5564ad41fa7c15b301817235aabd3180\n"
                  "seed         7ee0bb9d021acd8f45d1d48fafc8995b1f3198a833f61ab433b6d04fac3ec323\n"
                  "fingerprint  wcnt-6rra"},
-        *([f"A copy of the web pages that never changes: {frozen['url']}. Its file list, "
-           f"{frozen['url']}SHA256SUMS, has SHA-256 {frozen['sums']}; with it, shasum -a 256 -c checks "
-           "the files."] if frozen else []),
+        *copy,
     ]})
     return out
 
@@ -182,12 +235,14 @@ def kit_text(kit: dict, frozen: dict | None = None) -> str:
     s = kit["shares"]
     out = [f"RECOVERY KIT: {kit['title']}", ""]
     out += wrap("There is no secret in this kit. It says what you need to get the files back, and how.", 72, "")
-    out += ["", "KEYS (any one of them opens the files)" if len(kit["keys"]) > 1 else "KEY"]
+    out += ["", "PASSPHRASE" if is_direct(kit) else "KEYS (any one of them opens the files)" if len(kit["keys"]) > 1 else "KEY"]
     for i, k in enumerate(kit["keys"]):
         if i:
             out.append("")
-        out += [f"  Identifier   {k['id']}", f"  Secret       {MODE_NAMES[k['mode']]}",
-                f"  Fingerprint  {k['fingerprint']}"]
+        out += [f"  Identifier   {k['id']}",
+                f"  Secret       {MODE_NAMES[k['mode']]}{' (BIP-39 words)' if is_direct(kit) else ''}"]
+        if "fingerprint" in k:
+            out.append(f"  Fingerprint  {k['fingerprint']}")
     if s:
         out += ["", "SHARES"] + wrap(f"Set {s['set']}: any {s['k']} of the {s['n']} share sheets recover "
                                      "the secret. Fewer reveal nothing about it.")

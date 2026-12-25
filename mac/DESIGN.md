@@ -37,7 +37,7 @@ is for everyday encryption of files on this Mac.
 | M7 | Output goes **next to the original**: `name.ext` → `name.ext.age`, and back. This needs a **folder grant**: the user picks a folder once (for example their home folder), kept as a security-scoped bookmark | What a Finder user expects. The sandbox lets the app read the files it is handed but not create anything beside them, and macOS's related-items mechanism is too narrow (section 10). |
 | M8 | After a **verified** encryption the original is **deleted** (moved to the Trash by default; see section 7) | The point of encrypting a file in place. Verification is what makes deleting safe. |
 | M9 | **Verify** means decrypting to the end. After encrypting, the decrypted bytes' SHA-256 must also equal the original's | age authenticates every chunk, so a full decryption checks the whole file; the hash proves the encrypted file holds exactly the original. |
-| M10 | No `age -p` (age's own passphrase mode) | age reads that passphrase only from a terminal (checked with v1.4.0), and the keys of spec/key.md cover the need. |
+| M10 | No `age -p` (age's own passphrase mode) | age reads that passphrase only from a terminal (checked with v1.4.0), and the keys of spec/key.md cover the need. **To revisit** (2026-12-25): wct and the web pages can now encrypt with words directly (spec/archive.md section 5.6), and this app can't open those files yet. `age-plugin-batchpass` would lift the terminal limit. |
 
 ## 3. What it looks like
 

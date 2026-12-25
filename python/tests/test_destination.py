@@ -141,7 +141,7 @@ def test_cli_with_a_drive(tmp_path, monkeypatch, capsys):
     assert code == 0 and "(a folder; marked for this source)" in out, err
     assert (dest / ".wct-destination-docs").is_file()
     code, out, err = run("kit")  # a public key only: nothing to recover it from on paper
-    assert code == 2 and "no passphrase key" in err
+    assert code == 2 and "no key made from a secret" in err
     code, out, err = run("backup", "--base", "--identity-file", str(ident))
     assert code == 0 and "checked, local copy deleted" in out, err
     assert len(list(dest.glob("*-base.backup.tar"))) == 1

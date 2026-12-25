@@ -24,6 +24,9 @@ seed   = Argon2id(password, salt; m = 262144 KiB, t = 3, p = 1, v = 0x13, 32 byt
 key    = uppercase(Bech32("age-secret-key-pq-", seed))   → AGE-SECRET-KEY-PQ-1…
 ```
 
+(Words can also be used directly as an age passphrase, with none of this:
+[archive.md](archive.md) section 5.6. This spec is for keys.)
+
 There is **one derivation** and two ways of turning what someone typed into the password
 bytes. Both modes produce the same key for the same password bytes. A canonical BIP-39 word
 string passes through unconstrained-mode normalization unchanged, so canonical words give the

@@ -12,7 +12,7 @@ import json
 import os
 from dataclasses import dataclass, field
 
-from . import archive, manifest
+from . import agecli, archive, manifest
 from .verify import check_info
 
 
@@ -127,7 +127,7 @@ def _write_file(real: str, f) -> tuple[str, int]:
         return archive.hash_stream(f, out.write)
 
 
-def _read_pass(w: archive.Wrapper, identity: str, tgt: Target, report: RestoreReport,
+def _read_pass(w: archive.Wrapper, identity: agecli.Secret, tgt: Target, report: RestoreReport,
                want, hashes: dict[str, str]) -> tuple[dict | None, dict | None]:
     """One payload: write the data entries for which want(path) is true.
     Returns (BACKUP-INFO, manifest entries)."""
@@ -156,7 +156,7 @@ def _read_pass(w: archive.Wrapper, identity: str, tgt: Target, report: RestoreRe
     return info, entries
 
 
-def restore(base: archive.Wrapper, delta: archive.Wrapper | None, identity: str,
+def restore(base: archive.Wrapper, delta: archive.Wrapper | None, identity: agecli.Secret,
             to: str) -> RestoreReport:
     report = RestoreReport()
     if base.info["kind"] != "base":

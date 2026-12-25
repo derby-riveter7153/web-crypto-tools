@@ -9,9 +9,9 @@ once a year or whenever something changes (a new key, new shares, a new drive).
 
 | Thing | Secret? | Where |
 | --- | --- | --- |
-| The **secret** (BIP-39 words or passphrase) | Yes | Memorised, or on paper somewhere safe, apart from the backups |
+| The **secret** (BIP-39 words or passphrase) | Yes | On paper somewhere safe, apart from the backups |
 | Or **share sheets**: any *k* of *n* recover the secret | Each one alone reveals nothing | With *n* different people or places |
-| The **recovery kit**: identifier, key fingerprint, where the backups are, how to recover | No | With the backups, in a drawer, in a document folder; more copies are fine |
+| The **recovery kit**: what opens the files (a passphrase's name, or a key's identifier and fingerprint), where the backups are, how to recover | No | With the backups, in a drawer, in a document folder; more copies are fine |
 | The **backups**: `*.backup.tar` files | Encrypted | Google Drive and/or a drive, as set up with `wct source add` |
 
 The kit holds no secret, so it can be stored anywhere and copied freely. If the secret is split,
@@ -30,11 +30,15 @@ Either:
   prints the kit as text, with the source's folder, remote and current archives. It holds no
   shares: `wct split` makes those.
 
-Your packet has the identifier and key fingerprint, the table of who holds which share (the
+A kit is for one of two things, and says which. An **age passphrase**: the words open the files as
+they are. Or a **key**: made from the words (or a passphrase) and an identifier, and checked by its
+fingerprint.
+
+Your packet has the name, or the identifier and key fingerprint, the table of who holds which share (the
 share numbers are filled in; write the names by hand), where the files are, how to recover, and
 the check that every combination of shares works. A holder's packet has their share, then how
-to recover: get the key, open the files, and how the key is made, in case every copy of the
-tools is gone. The QR code opens the recovery page.
+to recover: get the words or key, open the files, and for a key how it is made, in case every
+copy of the tools is gone. The QR code opens the recovery page.
 
 ## The drill
 
@@ -46,7 +50,8 @@ backups: no saved files, no password manager, no `~/.wct`.
    - [ ] from *k* share sheets: on the web page's **Recover**, or with no page at all by
      following the note printed under each sheet (`xxd -r -p`, `shasum`, `gfcombine`).
    - [ ] Every sheet's **Check** value matched as you typed it.
-2. **The key.**
+2. **The key.** Skip this if the kit says “age passphrase”: type the words, lowercase, in full, with
+   one space between, whenever `age` asks.
    - [ ] On **Recover** (or with `wct key --id ID --identity`), with the identifier on the kit.
    - [ ] Saved as `identity.txt`.
    - [ ] The key fingerprint is the one on the kit. If not, the secret or the identifier is
@@ -81,6 +86,9 @@ kit says, and restores them twice: with the stock commands as printed on the kit
 `wct restore`. Both must give back the folder exactly. The web page's kit, and recovering from its
 sheets, are tested in Chromium (`test/browser.mjs`), and `vectors/kit.json` holds the page's text, which `wct kit`
 must reproduce byte for byte.
+
+`python/tests/test_passphrase.py` does the same for a passphrase, typing the words at `age`'s own
+prompt.
 
 The drill on paper is still worth doing: it tests the parts no test can, such as whether the
 sheets can be found, whether the handwriting can be read, and whether you remember what to do.

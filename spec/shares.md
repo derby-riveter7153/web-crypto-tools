@@ -50,7 +50,7 @@ F = S ‖ (0x20 × p) ‖ 0x0A        p ≥ 0 the smallest such that len(F) is a
 - `gfcombine` output is therefore an ordinary one-line text file holding the secret,
   followed by invisible spaces. Feeding it to the key derivation works unchanged, because
   both input modes trim whitespace.
-- Default stems: `words.txt` (BIP-39 mode) and `passphrase.txt` (unconstrained), so share
+- Default stems: `words.txt` (BIP-39 mode, and an age passphrase) and `passphrase.txt` (unconstrained), so share
   files are `words.txt.042` and `gfcombine -o words.txt …` gives a sensible name.
 
 ## 3. Splitting
@@ -132,8 +132,8 @@ Check:            5f8f-1e32
 | `Share NNN · any k of n` | share number (3 digits, as in the file name), threshold, count | no |
 | `Set` | set ID (section 3, step 5) | no |
 | `Label` | free text, optional | no |
-| `Secret` | `BIP-39 words` or `passphrase`: the input mode for key derivation | no |
-| `Identifier` | one line per identifier used with this secret, optional but recommended | no |
+| `Secret` | `BIP-39 words` or `passphrase`: the input mode for key derivation; or `age passphrase`: BIP-39 words used as an age passphrase directly, with no key derived ([archive.md](archive.md) section 5.6) | no |
+| `Identifier` | one line per identifier used with this secret, optional but recommended; for an `age passphrase`, the name it is kept under | no |
 | `Key fingerprint` | [key.md](key.md) section 6, for the first identifier (Bech32 characters, not hex) | no |
 | `Data` | the share bytes in lowercase hex, groups of 4 digits, 8 groups (16 bytes) per line | share only |
 | `Check` | first 4 bytes of SHA-256(x ‖ share bytes), x as one byte; as hex in two groups of 4 | no |
@@ -166,7 +166,7 @@ can be followed from paper:
 3. Steps 1 and 2 for k sheets in one empty folder, then `gfcombine -o <stem> <stem>.*`.
 4. The first line of `<stem>` is the secret (section 2: the spaces after it are padding).
 5. Make the key with `wct key` or the web page (`recover.html`); its fingerprint must match the
-   sheet's.
+   sheet's. For an `age passphrase` instead: `age -d` with the words, as they are.
 
 The note says that the file name is on the BEGIN line, the number of sheets still needed,
 and that `gfcombine` checks nothing itself. Its exact text is `recovery_note` in
@@ -190,10 +190,11 @@ instead, and checking a guess against it costs a full key derivation.
    `gfsplit` shares the threshold is unknown; all given shares are used.)
 5. Combine any k shares by Lagrange interpolation at x = 0, per byte, in GF(2⁸)/0x11d.
 6. Read the secret back: remove the final 0x0A and trailing 0x20. It must be valid UTF-8.
-   In BIP-39 mode it must parse as at least 8 BIP-39 words: a cheap check that catches most
+   In BIP-39 mode, or for an age passphrase, it must parse as at least 8 BIP-39 words: a cheap check that catches most
    wrong combinations without Argon2.
 7. Derive the key with the identifier and compare the key fingerprint. This is the
-   end-to-end check, and it costs one derivation (about a second).
+   end-to-end check, and it costs one derivation (about a second). An age passphrase has no
+   fingerprint: steps 2, 3 and 6 are the checks, and then whether the words open a file.
 8. With more than k shares, every k-subset is combined (no derivation needed), and subsets
    are grouped by the secret they give. Candidates that pass step 6 are checked in order of
    how many subsets agree, one derivation each, until one matches the fingerprint. Shares in

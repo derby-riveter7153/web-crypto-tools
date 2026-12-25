@@ -1,4 +1,4 @@
-// recover.html: from share sheets, or the secret itself, back to the key.
+// recover.html: from share sheets back to the words or the key; or from a secret to its key.
 import { passwordFor, canonicalIdentifier } from './derive.js';
 import { $, el, say, mark, busy, sentence, copyText, deriveKey, secretForm, footer } from './ui.js';
 import { parseSheets, readShareFile, recover, progress, ShareError } from './shares.js';
@@ -24,7 +24,7 @@ function clearResult() {
   keyUrl = null;
   $('savekey').href = '#';
   for (const id of ['result', 'next', 'rsecret']) $(id).hidden = true;
-  for (const id of ['key', 'fp', 'rid', 'rsecret']) $(id).value = '';
+  for (const id of ['key', 'fp', 'rid', 'rsecret', 'rwords']) $(id).value = '';
   $('showsecret').textContent = 'Show the recovered secret';
   $('notes').replaceChildren();
   say(status, '');
@@ -63,12 +63,14 @@ async function fromShares() {
   };
   say(status, 'Combining the shares and checking the key…');
   const r = await recover(shares, async (...a) => (await keyFor(...a)).fingerprint);
+  const notes = [`Recovered from shares ${r.used.map(pad3).join(', ')}.`, ...r.notes.map((n) => `${sentence(n)}.`)];
+  if (r.mode === 'direct') return { secret: r.secret, key: null, direct: true, name: r.identifiers[0], notes };
   const id = $('ident').value.trim() || r.identifiers[0] || '';
   return {
     secret: r.secret,
     key: id ? await keyFor(r.secret, r.mode, id) : null,
     expected: r.fingerprint,
-    notes: [`Recovered from shares ${r.used.map(pad3).join(', ')}.`, ...r.notes.map((n) => `${sentence(n)}.`)],
+    notes,
   };
 }
 
@@ -90,8 +92,14 @@ $('recover').addEventListener('click', () => busy($('recover'), status, async ()
   secret = r.secret;
   $('notes').replaceChildren(...r.notes.map((n) => el('li', { textContent: n })));
   $('keyresult').hidden = !r.key;
-  $('next').hidden = !r.key;
-  if (r.key) {
+  $('next').hidden = !(r.key || r.direct);
+  for (const [id, on] of [['wordsresult', r.direct], ['nextwords', r.direct], ['nextkey', !r.direct], ['showrow', !r.direct]]) $(id).hidden = !on;
+  $('agekey').textContent = r.direct ? '' : ' -i identity.txt';
+  if (r.direct) {
+    $('rwords').value = r.secret;
+    $('wname').textContent = r.name ? `These are the words kept as “${r.name}”. They open the files as they are.` : 'These words open the files as they are.';
+    say(status, '✓ Recovered: the words are below.');
+  } else if (r.key) {
     $('rid').value = r.key.id;
     $('fp').value = r.key.fingerprint;
     $('key').value = r.key.identity;
@@ -108,6 +116,7 @@ $('recover').addEventListener('click', () => busy($('recover'), status, async ()
   $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }));
 
+$('copywords').addEventListener('click', () => copyText($('rwords').value, status));
 $('copykey').addEventListener('click', () => copyText($('key').value, status));
 $('showsecret').addEventListener('click', () => {
   const box = $('rsecret');

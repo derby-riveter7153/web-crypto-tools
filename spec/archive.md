@@ -120,7 +120,7 @@ which is only known once the payload is written.
 | `format`, `version` | Readers refuse a major version they don't support. |
 | `id`, `name`, `kind`, `created` | As in section 2. `kind` is `base` or `delta`. |
 | `base` | Deltas only: the id of the base archive they belong with. |
-| `keys` | For each recipient **derived** from a passphrase ([key.md](key.md)): the scheme, the input mode (`secret`: `words` or `passphrase`, as on share sheets), the identifier and the key fingerprint. With the passphrase, that's everything needed to recreate the identity, and the fingerprint confirms the passphrase before anything is decrypted. Recipients not derived (made with `age-keygen`) aren't listed. |
+| `keys` | For each recipient **derived** from a passphrase ([key.md](key.md)): the scheme, the input mode (`secret`: `words` or `passphrase`, as on share sheets), the identifier and the key fingerprint. With the passphrase, that's everything needed to recreate the identity, and the fingerprint confirms the passphrase before anything is decrypted. Recipients not derived (made with `age-keygen`) aren't listed. For a payload encrypted with a **passphrase** (5.6), one entry only: `{ "scheme": "age passphrase", "secret": "words", "identifier": "home" }`, where the identifier is the passphrase's name: a reminder of which words to look for, not needed to decrypt. |
 | `payload` | Size in bytes and SHA-256 (lowercase hex) of `payload.tar.age` as stored, encrypted. |
 
 **Not public:** file names, file counts, per-file hashes and the source folder's path. These
@@ -278,7 +278,7 @@ the identifier and the passphrase twice, derives the identity ([key.md](key.md))
 fingerprint, and stores only the scheme, identifier, **public key** and fingerprint. A key
 made elsewhere is added by its public key alone.
 
-**The passphrase and the private key are never stored**, in any form: no file, no keychain,
+**A key's passphrase and its private key are never stored**, in any form: no file, no keychain,
 no hash. The public key already confirms a passphrase, and a hash would add nothing: with
 either, each guess costs a full Argon2id derivation.
 
@@ -398,6 +398,41 @@ refused. For a folder:
 
 One source has one remote. To keep copies both in Drive and on a drive, add the folder twice,
 under two labels: each has its own bases and deltas.
+
+### 5.6 Passphrases
+
+Instead of keys, a source can use one **passphrase**: BIP-39 words that age encrypts with
+directly (its `scrypt` recipient, as `age -p` makes, at age's default work factor of 18). age
+allows no other recipient beside it, so a source has either one passphrase or one or more keys.
+Changing from one to the other, like any change of keys, means a new base.
+
+- **The words** are always the canonical encoding of at least 8 BIP-39 words ([key.md](key.md)
+  section 1a): lowercase, in full, joined by single spaces. The tools canonicalize what is typed
+  and refuse anything else; `age` itself takes exactly what is typed.
+- **The name** is an identifier ([key.md](key.md) section 2) made only of a–z, 0–9 and
+  `@ . _ + -`, starting with a letter or digit, at most 64 characters. It plays no part in the
+  encryption.
+- **The check value** is all that is stored: `passphrases/<name>.age` beside `sources/` in the
+  user's application data, an age file encrypted with the words that holds the line
+  `web-crypto-tools passphrase check: <name>`. It is a salted scrypt value in a standard format,
+  so a guess costs the same against it as against an archive. The words match if age opens it.
+
+`wct backup` asks for the words and checks them against the check value before it reads anything:
+a mistyped word would otherwise lock the archive with words nobody has written down. The source
+also records the first 8 hex digits of the check value's SHA-256, so that another passphrase later
+stored under the same name isn't taken for this one. `wct verify` and `wct restore` check the
+words against the archive itself, so they need nothing stored.
+
+The words reach age through a pipe, never an argument, a file or an environment variable. The
+`age` command reads passphrases only from a terminal, so wct uses `age-plugin-batchpass`, from the
+same release (`age -j batchpass`, with the pipe's number in `AGE_PASSPHRASE_FD`).
+
+| Command | Does |
+| --- | --- |
+| `wct passphrase add NAME [--generate]` | Store a check value, for words typed twice, or made at random and typed back from paper. |
+| `wct passphrase list` / `check NAME` | The names and the sources using them / whether you have the words. |
+| `wct passphrase remove NAME` | Forget it; refused while a source uses it. |
+| `wct source add … --passphrase NAME` | Use it for a source. It is the default when exactly one is stored and no key is given. |
 
 ## 6. Backing up
 
@@ -572,7 +607,7 @@ through it is refused); restore permission bits without setuid, setgid or sticky
 ### 8.2 With stock tools
 
 ```sh
-# 1. The identifier is public:
+# 1. What opens it is public:
 tar -xOf BASE.backup.tar ARCHIVE-INFO.json
 # 2. Derive identity.txt from the passphrase and that identifier (the recovery page, or key.md).
 # 3. Extract the base, then the newest delta, into the same empty folder:
@@ -586,6 +621,9 @@ Two things differ from a restore with our tools: files deleted since the base ar
 and files whose only change was their mode or time keep the old ones. The delta's
 `MANIFEST.jsonl` lists exactly which paths belong. This needs age v1.3 or later, for
 post-quantum keys.
+
+For an archive encrypted with a passphrase (its scheme is `age passphrase`), skip step 2 and leave
+out `-i identity.txt`: age asks for the words.
 
 ## 9. Vectors
 

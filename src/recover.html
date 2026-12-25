@@ -1,14 +1,15 @@
-  <h1>Recover a key</h1>
-  <p class="note">Get the key back from share sheets, or from the secret itself. The key then opens the encrypted files.</p>
+  <h1>Recover</h1>
+  <p class="note">From share sheets back to the words or key that open the encrypted files.</p>
 
   <section aria-labelledby="h-have">
   <h2 id="h-have">1. What do you have?</h2>
   <fieldset class="modes">
     <legend>I have</legend>
     <label class="inline"><input type="radio" name="mode" value="shares" checked> Share sheets</label>
-    <label class="inline"><input type="radio" name="mode" value="words"> The words</label>
-    <label class="inline"><input type="radio" name="mode" value="passphrase"> The passphrase</label>
+    <label class="inline"><input type="radio" name="mode" value="words"> Words and identifier</label>
+    <label class="inline"><input type="radio" name="mode" value="passphrase"> Passphrase and identifier</label>
   </fieldset>
+  <p class="note">Does your kit say “age passphrase”, and you have the words? Then there is nothing to recover: <a href="crypt.html#decrypt">open the files with them</a>.</p>
 
   <div id="sharesbox">
     <label for="paste">Share sheets <span class="hint">(type or paste them one after another)</span></label>
@@ -36,8 +37,15 @@
   </section>
 
   <section id="result" aria-labelledby="h-got" hidden>
-  <h2 id="h-got">2. The key</h2>
+  <h2 id="h-got">2. What opens the files</h2>
   <ul id="notes" class="notes"></ul>
+  <div id="wordsresult">
+    <p id="wname"></p>
+    <label for="rwords">The words</label>
+    <textarea id="rwords" rows="3" readonly spellcheck="false"></textarea>
+    <div class="row"><button id="copywords" type="button">Copy</button></div>
+    <p class="note warn">Anyone with these words can open the files.</p>
+  </div>
   <div id="keyresult">
     <p>Identifier: <output id="rid" class="mono"></output></p>
     <span id="fplabel"><strong>Key fingerprint</strong></span>
@@ -51,16 +59,22 @@
     </div>
     <p class="note warn">Anyone with this key can open the files. Delete identity.txt when you're done.</p>
   </div>
-  <div class="row"><button id="showsecret" type="button" class="secondary">Show the recovered secret</button></div>
+  <div class="row" id="showrow"><button id="showsecret" type="button" class="secondary">Show the recovered secret</button></div>
   <textarea id="rsecret" rows="3" readonly spellcheck="false" hidden aria-label="Recovered secret"></textarea>
   </section>
 
   <section id="next" aria-labelledby="h-next" hidden>
   <h2 id="h-next">3. Open the files</h2>
+  <div id="nextkey">
   <p><strong>Files ending .age:</strong> copy the private key, then <a href="crypt.html#decrypt">decrypt them here</a> (choose “Private key”). Or save identity.txt and use the age tool:</p>
   <pre>age -d -i identity.txt -o FILE FILE.age</pre>
+  </div>
+  <div id="nextwords">
+  <p><strong>Files ending .age:</strong> <a href="crypt.html#decrypt">decrypt them here</a> (choose “Words”), or with the age tool, typing the words when it asks:</p>
+  <pre>age -d -o FILE FILE.age</pre>
+  </div>
   <p><strong>Backup archives ending .backup.tar</strong> hold an encrypted tar file. In an empty folder, with the newest <code>-base</code> archive:</p>
-  <pre>tar -xOf BASE.backup.tar payload.tar.age | age -d -i identity.txt | tar -x
+  <pre>tar -xOf BASE.backup.tar payload.tar.age | age -d<span id="agekey"></span> | tar -x
 shasum -a 256 -c SHA256SUMS</pre>
   <p>Then the same for its newest <code>-delta-</code> archive, if there is one, in the same folder. The files are under <code>data/</code>.</p>
   </section>

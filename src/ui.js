@@ -1,7 +1,7 @@
 // What every page shares: small DOM helpers, the secret box and its live check, deriving a
 // key, and the footer with offline support.
 import {
-  parseWords, canonicalPassphrase, canonicalIdentifier, fingerprint, SPEC, BITS_PER_WORD,
+  parseWords, passwordFor, canonicalPassphrase, canonicalIdentifier, fingerprint, SPEC, BITS_PER_WORD,
 } from './derive.js';
 import { identityToRecipient } from './agefile.js';
 import { deriveIdentity } from './derive-client.js';
@@ -50,6 +50,13 @@ export async function busy(btn, msgEl, fn) {
   }
 }
 
+// The kinds of secret (the radios named "mode"): 'direct', BIP-39 words that are an age passphrase
+// as they are; 'words' and 'passphrase', made into a key together with an identifier; and 'key',
+// a private key.
+
+/** The secret as it is used: canonical words, or a normalized passphrase. */
+export const canonicalSecret = (text, mode) => passwordFor(text, mode === 'direct' ? 'words' : mode);
+
 /** A key from what was typed: { identity, recipient, fingerprint, id, mode }. */
 export async function deriveKey(secret, identifier, mode) {
   const identity = await deriveIdentity(secret, identifier, mode);
@@ -79,7 +86,7 @@ export async function readPrivateKey(text) {
 export function checkSecret(text, mode) {
   if (!text.trim() || mode === 'key') return ['', ''];
   const { words, errors } = parseWords(text);
-  if (mode === 'words') {
+  if (mode !== 'passphrase') {
     if (errors.length) return [`Not BIP-39 words: ${errors.join(', ')}`, 'bad'];
     if (words.length < SPEC.minWords) return [`${words.length} of at least ${SPEC.minWords} words`, 'bad'];
     return [`✓ ${words.length} words · ${words.length * BITS_PER_WORD} bits`, 'ok'];
@@ -94,7 +101,7 @@ export function checkSecret(text, mode) {
   }
 }
 
-const LABELS = { words: 'Words (BIP-39)', passphrase: 'Passphrase', key: 'Private key (AGE-SECRET-KEY-PQ-1…)' };
+const LABELS = { direct: 'Words (BIP-39)', words: 'Words (BIP-39)', passphrase: 'Passphrase', key: 'Private key (AGE-SECRET-KEY-PQ-1…)' };
 
 /**
  * The secret box: #secret with its label and live check, and the radios named "mode".
